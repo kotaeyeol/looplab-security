@@ -408,6 +408,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CAST, GEAR, CONCEPT, glyph, iconCanvas, gearIcon, rr, fetchGLB, store, sound, bgm, josa, mountSettings, face as castFace, touchMode } from './js/common.js';
 import { playAction } from './js/action.js';
@@ -1372,10 +1373,16 @@ function makeFixBot(){
 }
 /* ---- 가우시안 스플랫(고정 자세 고양이) 렌더러: .splat(28B/점) → 정렬된 인스턴스 사각형 ---- */
 function f16(h){const s=h&0x8000?-1:1,e=(h>>10)&31,m=h&1023;return e===0?s*m*5.960464477539063e-8:e===31?(m?NaN:s*Infinity):s*Math.pow(2,e-15)*(1+m/1024);}
+const SPLAT_MAX=20000;
 function makeSplat(buf,dim){
-  const n=buf.byteLength/28|0,dv=new DataView(buf),C=new Float32Array(n*3),A=new Float32Array(n*3),B=new Float32Array(n*3),K=new Float32Array(n*4);
-  for(let i=0;i<n;i++){const o=i*28;for(let k=0;k<3;k++)C[i*3+k]=dv.getFloat32(o+k*4,true);const c=[0,1,2,3,4,5].map(k=>f16(dv.getUint16(o+12+k*2,true)));
-    A[i*3]=c[0];A[i*3+1]=c[1];A[i*3+2]=c[2];B[i*3]=c[3];B[i*3+1]=c[4];B[i*3+2]=c[5];for(let k=0;k<4;k++)K[i*4+k]=dv.getUint8(o+24+k)/255;}
+  const N=buf.byteLength/28|0,dv=new DataView(buf);
+  /* 중요도(불투명도 × 크기) 높은 점만 남기고, 빈틈이 없게 남은 점을 살짝 키움 */
+  const imp=new Float32Array(N);for(let i=0;i<N;i++){const o=i*28;imp[i]=dv.getUint8(o+27)*Math.sqrt(Math.max(0,f16(dv.getUint16(o+12,true))+f16(dv.getUint16(o+18,true))+f16(dv.getUint16(o+22,true))));}
+  let keep=[...Array(N).keys()];const n=Math.min(N,SPLAT_MAX);if(N>n){keep.sort((a,b)=>imp[b]-imp[a]);keep=keep.slice(0,n);}
+  const grow=N>n?Math.min(2.2,Math.pow(N/n,0.55)):1;
+  const C=new Float32Array(n*3),A=new Float32Array(n*3),B=new Float32Array(n*3),K=new Float32Array(n*4);
+  for(let j=0;j<n;j++){const i=keep[j],o=i*28;for(let k=0;k<3;k++)C[j*3+k]=dv.getFloat32(o+k*4,true);const c=[0,1,2,3,4,5].map(k=>f16(dv.getUint16(o+12+k*2,true))*grow);
+    A[j*3]=c[0];A[j*3+1]=c[1];A[j*3+2]=c[2];B[j*3]=c[3];B[j*3+1]=c[4];B[j*3+2]=c[5];for(let k=0;k<4;k++)K[j*4+k]=dv.getUint8(o+24+k)/255;}
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-2,-2,0,2,-2,0,2,2,0,-2,2,0],3));g.setIndex([0,1,2,0,2,3]);
   const src={c:C,a:A,b:B,k:K},at={};for(const [nm,arr,sz] of [['iC',C,3],['iA',A,3],['iB',B,3],['iK',K,4]]){at[nm]=new THREE.InstancedBufferAttribute(new Float32Array(arr),sz);at[nm].setUsage(THREE.DynamicDrawUsage);g.setAttribute(nm,at[nm]);}
   g.instanceCount=n;
@@ -1400,12 +1407,13 @@ void main(){float A=-dot(vP,vP);if(A<-4.)discard;float al=exp(A)*vK.a;if(al<.02)
  #include <colorspace_fragment>
 }`});
   const mesh=new THREE.Mesh(g,mat);mesh.frustumCulled=false;mesh.renderOrder=5;
-  const depth=new Float32Array(n),idx=new Uint32Array(n),cnt=new Uint32Array(65536),tmp=new Uint16Array(n),sz=new THREE.Vector2(),mv=new THREE.Matrix4();let last=null,frame=0;
+  const BINS=4096,depth=new Float32Array(n),idx=new Uint32Array(n),cnt=new Uint32Array(BINS),tmp=new Uint16Array(n),sz=new THREE.Vector2(),mv=new THREE.Matrix4();let lx=9,ly=9,lz=9;
   mesh.onBeforeRender=(r,sc,cam)=>{r.getDrawingBufferSize(sz);mat.uniforms.vp.value.copy(sz);
-    mv.multiplyMatrices(cam.matrixWorldInverse,mesh.matrixWorld);const e=mv.elements,key=e.map(v=>v.toFixed(3)).join();if(key===last||(frame++%3))return;last=key;
+    mv.multiplyMatrices(cam.matrixWorldInverse,mesh.matrixWorld);const e=mv.elements; // 정렬 순서는 보는 '방향'에만 달려 있어서, 방향이 바뀔 때만 다시 정렬
+    if(Math.abs(e[2]-lx)+Math.abs(e[6]-ly)+Math.abs(e[10]-lz)<0.02)return;lx=e[2];ly=e[6];lz=e[10];
     let mn=1e9,mx=-1e9;for(let i=0;i<n;i++){const d=e[2]*C[i*3]+e[6]*C[i*3+1]+e[10]*C[i*3+2];depth[i]=d;if(d<mn)mn=d;if(d>mx)mx=d;}
-    const sc2=65535/Math.max(1e-6,mx-mn);cnt.fill(0);for(let i=0;i<n;i++){const k=((depth[i]-mn)*sc2)|0;tmp[i]=k;cnt[k]++;}
-    for(let i=1;i<65536;i++)cnt[i]+=cnt[i-1];for(let i=n-1;i>=0;i--)idx[--cnt[tmp[i]]]=i; // 먼 것(작은 z)부터
+    const sc2=(BINS-1)/Math.max(1e-6,mx-mn);cnt.fill(0);for(let i=0;i<n;i++){const k=((depth[i]-mn)*sc2)|0;tmp[i]=k;cnt[k]++;}
+    for(let i=1;i<BINS;i++)cnt[i]+=cnt[i-1];for(let i=n-1;i>=0;i--)idx[--cnt[tmp[i]]]=i; // 먼 것(작은 z)부터
     const dc=at.iC.array,da=at.iA.array,db=at.iB.array,dk=at.iK.array;
     for(let j=0;j<n;j++){const i=idx[j];dc[j*3]=C[i*3];dc[j*3+1]=C[i*3+1];dc[j*3+2]=C[i*3+2];da[j*3]=A[i*3];da[j*3+1]=A[i*3+1];da[j*3+2]=A[i*3+2];db[j*3]=B[i*3];db[j*3+1]=B[i*3+1];db[j*3+2]=B[i*3+2];dk[j*4]=K[i*4];dk[j*4+1]=K[i*4+1];dk[j*4+2]=K[i*4+2];dk[j*4+3]=K[i*4+3];}
     for(const k in at)at[k].needsUpdate=true;};
@@ -1792,7 +1800,7 @@ addEventListener('keyup',e=>keys.delete(keyOf(e)));
 addEventListener('blur',()=>keys.clear());
 let target=null,zoom=1,path=null;
 const pointers=new Map();let pinch0=0,zoom0=1,downAt=null;
-const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();ray.layers.enableAll();
 canvas.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);closePop();
   if(pointers.size===2){const [a,b]=[...pointers.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);zoom0=zoom;downAt=null;}else downAt={x:e.clientX,y:e.clientY};});
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -2376,14 +2384,66 @@ function loop(){
   {const mu=musicNow();if(mu!==lastMus){lastMus=mu;bgm.mode(mu);}}
   {const us=usableSig();if(us!==lastUse){lastUse=us;renderBag();}}
   updateCamera(dt);
+  checkStatic();
   composer.render();
   requestAnimationFrame(loop);
 }
+
+/* ================= 정적 배칭: 움직이지 않는 가구를 재질별로 한 덩어리로 (드로우콜 ↓) =================
+   원본은 레이어 1로 옮겨 그리지 않기만 하고 그대로 둔다. 나중에 위치·보이기가 바뀌는 원본은
+   자동으로 덩어리에서 빼서 다시 따로 그린다(자가 복구). */
+const STATIC={batches:[],f:0,on:true};
+function staticExcluded(o,root){
+  for(let p=o;p&&p!==root;p=p.parent){
+    if(p.userData&&Object.keys(p.userData).length)return true;
+    if(EXCL_SET.has(p))return true;}
+  return false;}
+let EXCL_SET=new Set();const SMK=new Map();
+/* 같은 모습의 재질은 서로 다른 객체여도 한 덩어리로: 재질의 '모습'을 문자열로 */
+const hx=c=>c?c.getHexString():'';const tu=t=>t?t.uuid:'';
+function matKey(m){return [m.type,hx(m.color),hx(m.emissive),m.emissiveIntensity,m.roughness,m.metalness,tu(m.map),tu(m.emissiveMap),tu(m.normalMap),tu(m.roughnessMap),tu(m.envMap),m.envMapIntensity,m.side,m.flatShading,m.opacity,m.alphaTest,m.vertexColors,m.fog,m.toneMapped,m.depthWrite,m.depthTest,m.polygonOffset,m.colorWrite,m.wireframe].join('|');}
+function visChain(o,root){for(let p=o;p&&p!==root;p=p.parent)if(!p.visible)return false;return true;}
+function buildStatic(){
+  EXCL_SET=new Set([...gear.map(g=>g.g),...agents.map(a=>a.g),...Object.values(chars).map(c=>c&&c.root).filter(Boolean),...seals,blanketMesh]);
+  for(const root of [OFF,BUN]){
+    root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),groups=new Map();
+    root.traverse(o=>{
+      if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||o.geometry.isInstancedBufferGeometry||Array.isArray(o.material))return;
+      const m=o.material;if(!m||m.transparent||m.isShaderMaterial||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender)return;
+      if(o.morphTargetInfluences||!visChain(o,root)||staticExcluded(o,root))return;
+      const g=o.geometry,names=Object.keys(g.attributes).sort().join(',');
+      const mk=matKey(m),key=[mk,o.castShadow,o.receiveShadow,o.renderOrder,!!g.index,names].join('|');SMK.set(o,mk);
+      if(!groups.has(key))groups.set(key,{mat:m,cast:o.castShadow,recv:o.receiveShadow,ro:o.renderOrder,src:[]});
+      groups.get(key).src.push(o);});
+    for(const b of groups.values()){if(b.src.length<2)continue;b.root=b.src.length&&root;b.inv=inv;
+      b.snap=new Map();for(const o of b.src){b.snap.set(o,o.matrixWorld.elements.slice());o.layers.set(1);}
+      rebuildBatch(b);STATIC.batches.push(b);}
+  }
+}
+function rebuildBatch(b){
+  if(b.mesh){b.root.remove(b.mesh);b.mesh.geometry.dispose();b.mesh=null;}
+  if(b.src.length<1)return;
+  const geos=b.src.map(o=>{const g=o.geometry.clone();g.clearGroups();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(b.inv,o.matrixWorld));return g;});
+  const mg=mergeGeometries(geos,false);geos.forEach(g=>g.dispose());
+  if(!mg){b.src.forEach(o=>o.layers.set(0));b.src=[];return;}
+  const mesh=new THREE.Mesh(mg,b.mat);mesh.castShadow=b.cast;mesh.receiveShadow=b.recv;mesh.renderOrder=b.ro;mesh.matrixAutoUpdate=false;mesh.name='static-batch';
+  b.root.add(mesh);b.mesh=mesh;}
+function checkStatic(){
+  if(!STATIC.batches.length||(STATIC.f++%3))return;
+  const deep=STATIC.f%6===1;
+  for(const b of STATIC.batches){let dirty=null;
+    for(const o of b.src){const sn=b.snap.get(o),e=o.matrixWorld.elements;let ch=!o.parent||!visChain(o,b.root)||(deep&&(Array.isArray(o.material)||matKey(o.material)!==SMK.get(o)));
+      if(!ch)for(let i=0;i<16;i++)if(Math.abs(e[i]-sn[i])>1e-5){ch=true;break;}
+      if(ch)(dirty||(dirty=[])).push(o);}
+    if(dirty){for(const o of dirty){o.layers.set(0);b.snap.delete(o);}b.src=b.src.filter(o=>!dirty.includes(o));rebuildBatch(b);}}
+}
+window.__static=STATIC;
 
 /* ================= 시작 ================= */
 Promise.all([loadModel('juho'),loadModel('harin')]).then(async([j,h])=>{
   chars.juho=makeChar('juho',j);chars.harin=makeChar('harin',h);setTimeout(()=>{Object.keys(RIG).forEach(loadRig);loadCatPoses();},3000);chars.juho.map='office';chars.harin.map='office';
   $('loading').hidden=true;
+  try{buildStatic();}catch(e){console.warn('static batch',e);}
   updateStatusBoard();
   const saved=QS.get('new')?null:store.load();
   if(saved&&saved.v===3&&saved.phase!=='prep'){
