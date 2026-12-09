@@ -173,6 +173,7 @@ h1 span{display:block;color:#ffcf7a}
 @media (hover:none){#crHint{display:none}}
 @media (prefers-reduced-motion:reduce){#ovCredit,.cast em,.finale .cat,.vname *{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="css/glass.css">
 
 <canvas id="c" aria-hidden="true"></canvas>
 <div class="shade"></div>
@@ -181,11 +182,11 @@ h1 span{display:block;color:#ffcf7a}
   <h1>루프랩 보안팀,<span>7일의 방어</span></h1>
   <p class="sub"><span>동시다발 해킹 경보. 60초 안에 장비를 챙겨 지하 벙커로 내려가,</span><span>7일 동안 사무실과 벙커를 오가며 회사를 지켜 내세요.</span></p>
   <div class="btns">
-    <button class="go" id="bNew" type="button"><i>▶</i><span>새로 시작<small>60초 준비부터</small></span></button>
-    <button id="bCont" type="button" disabled><i>⟳</i><span>이어하기<small id="contInfo">저장된 기록이 없어요</small></span></button>
-    <button id="bEnd" type="button"><i>📖</i><span>엔딩 도감<small id="endInfo">0 / 10</small></span></button>
-    <button id="bTeach" type="button"><i>⚙️</i><span>설정<small>소리 크기, 난이도, 글자 크기, 저장 기록</small></span></button>
-    <button id="bCredit" type="button" disabled><i id="crIc">🔒</i><span>엔딩 크레딧<small id="crInfo">엔딩을 하나 보면 열려요</small></span></button>
+    <button class="go" id="bNew" type="button"><i><svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></i><span>새로 시작<small>60초 준비부터</small></span></button>
+    <button id="bCont" type="button" disabled><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5V9h-4.5"/></svg></i><span>이어하기<small id="contInfo">저장된 기록이 없어요</small></span></button>
+    <button id="bEnd" type="button"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5z"/><path d="M5 19.5A2.5 2.5 0 0 0 7.5 22H19v-5"/><path d="M9 7.5h6"/></svg></i><span>엔딩 도감<small id="endInfo">0 / 10</small></span></button>
+    <button id="bTeach" type="button"><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></i><span>설정<small>소리 크기, 난이도, 글자 크기, 저장 기록</small></span></button>
+    <button id="bCredit" type="button" disabled><i id="crIc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></i><span>엔딩 크레딧<small id="crInfo">엔딩을 하나 보면 열려요</small></span></button>
   </div>
   <p class="foot">기록은 이 기기의 브라우저에 자동 저장돼요. 다른 기기에서는 이어지지 않아요.</p>
 </main>
@@ -199,21 +200,22 @@ h1 span{display:block;color:#ffcf7a}
 </div></div>
 
 <div id="ovSetup" class="ov" hidden><div class="card" role="dialog" aria-labelledby="sTitle">
+  <span class="eyebrow">NEW GAME</span>
   <h2 id="sTitle">출근 준비</h2>
-  <p>어떤 기기로 플레이할지, 미니게임 난이도를 골라 주세요. 나중에 설정에서 바꿀 수 있어요.</p>
-  <div class="q">플레이 환경</div>
+  <p>어떤 기기로 할지, 미니게임 난이도를 골라 주세요. 설정에서 언제든 바꿀 수 있어요.</p>
+  <div class="q">플레이 환경<i></i></div>
   <div class="pickrow two" id="sDev">
-    <button type="button" data-dev="pc"><span class="ic">⌨️</span>PC<small>키보드로 움직이고<br>스페이스로 행동해요</small></button>
-    <button type="button" data-dev="tablet"><span class="ic">📱</span>태블릿<small>바닥을 눌러 달려가고<br>화면 버튼으로 행동해요</small></button>
+    <button type="button" data-dev="pc" style="--tint:#7c5cff"><span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M8 20h8M12 15v5"/></svg></span><span class="tx"><b>PC</b><small>키보드로 움직이고 Space로 행동해요</small></span><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+    <button type="button" data-dev="tablet" style="--tint:#17a99a"><span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="tx"><b>태블릿</b><small>바닥을 눌러 달려가고 화면 버튼으로 행동해요</small></span><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
   </div>
-  <div class="q">난이도<small id="sDiffNote"></small></div>
+  <div class="q">난이도<small id="sDiffNote"></small><i></i></div>
   <div class="pickrow three" id="sDiff">
-    <button type="button" data-diff="easy"><span class="ic">🌱</span>쉬움<small>천천히 · 시간 넉넉<br>하트 +1</small></button>
-    <button type="button" data-diff="normal"><span class="ic">🛡️</span>보통<small>처음 하는 학생에게<br>맞춘 기본값</small></button>
-    <button type="button" data-diff="hard"><span class="ic">🔥</span>어려움<small>빠른 속도 · 하트 3개<br>통과 기준 높음</small></button>
+    <button type="button" data-diff="easy" style="--tint:#1f9e6a"><span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 15c0-3-2.5-5-7-5 0 4 2.5 5 7 5z"/></svg></span><b>쉬움</b><small>천천히 · 시간 넉넉 · 하트 +1</small><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+    <button type="button" data-diff="normal" style="--tint:#3d7fe0"><span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/></svg></span><b>보통</b><small>처음 하는 학생에게 맞춘 기본값</small><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+    <button type="button" data-diff="hard" style="--tint:#e2552f"><span class="ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3 1 1.8 2.1 2.6 3 2.9-.3-2.4.6-4.8 2.4-6.4.4 3.2 4 5.6 4 10 0 4.6-2.7 8-6.5 8z"/></svg></span><b>어려움</b><small>빠른 속도 · 하트 3개 · 기준 높음</small><span class="ck"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
   </div>
   <div class="tip" id="sTip"></div>
-  <div class="row"><button id="sGo" class="go" type="button">이대로 시작하기</button><button id="sNo" type="button">취소</button></div>
+  <div class="row"><button id="sNo" type="button">취소<kbd class="k">X</kbd></button><button id="sGo" class="go" type="button">이대로 시작하기<kbd class="k">Space</kbd></button></div>
 </div></div>
 
 <div id="ovEnd" class="ov" hidden><div class="card" role="dialog" aria-labelledby="eTitle" style="max-width:700px">
@@ -339,11 +341,11 @@ $('bNew').onclick = () => {
 $('nYes').onclick = () => { $('ovNew').hidden = true; openSetup(true); };
 /* 새로 시작 전: 플레이 환경 · 난이도 */
 const SETUP = { dev: 'pc', diff: 'normal', clear: false };
-const TIPS = { pc: '방향키로 이동 · Shift 달리기 · Space 행동·대화 · Ctrl 캐릭터 바꾸기', tablet: '바닥을 누르면 그곳까지 달려가요 · 대화창을 눌러 넘기고, 화면의 버튼으로 행동해요' };
+const TIPS = { pc: '<span><kbd>←↑↓→</kbd>이동</span><span><kbd>Shift</kbd>달리기</span><span><kbd class="w">Space</kbd>행동·대화</span><span><kbd>Ctrl</kbd>캐릭터 바꾸기</span>', tablet: '<span>바닥을 누르면 그곳까지 달려가요</span><span>대화창을 눌러 넘기고, 화면 버튼으로 행동해요</span>' };
 function syncSetup() {
   document.querySelectorAll('#sDev button').forEach(b => b.classList.toggle('on', b.dataset.dev === SETUP.dev));
   document.querySelectorAll('#sDiff button').forEach(b => b.classList.toggle('on', b.dataset.diff === SETUP.diff));
-  $('sTip').textContent = TIPS[SETUP.dev]; $('sDiffNote').textContent = '미니게임 속도와 기회 수가 달라져요';
+  $('sTip').innerHTML = TIPS[SETUP.dev]; $('sDiffNote').textContent = '미니게임 속도와 기회 수가 달라져요';
 }
 function openSetup(clear) { const st = store.settings(); SETUP.dev = touchMode() ? 'tablet' : 'pc'; SETUP.diff = st.diff || 'normal'; SETUP.clear = !!clear; syncSetup(); $('ovSetup').hidden = false; }
 document.querySelectorAll('#sDev button').forEach(b => b.onclick = () => { SETUP.dev = b.dataset.dev; sound.play('click'); syncSetup(); });
@@ -418,7 +420,7 @@ function crTick(now) {
 if (matchMedia('(hover: none)').matches) $('crEnd').textContent = '화면을 누르면 메뉴로 돌아가요';
 /* 엔딩을 하나라도 보면 열림. 게임 엔딩에서 넘어오면(?credits=1) 바로 상영 */
 const CREDIT_UNLOCK = seen.length > 0;
-if (CREDIT_UNLOCK) { $('bCredit').disabled = false; $('crIc').textContent = '🎬'; $('crInfo').textContent = '제작 의도 · 만든 과정 · 등장인물'; }
+if (CREDIT_UNLOCK) { $('bCredit').disabled = false; $('crIc').innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M8 5v4.5M16 5v4.5M8 14.5V19M16 14.5V19"/></svg>'; $('crInfo').textContent = '제작 의도 · 만든 과정 · 등장인물'; }
 const QS = new URLSearchParams(location.search), AFTER = QS.get('then');
 $('bCredit').onclick = openCredit;
 if (QS.get('credits') === '1') { history.replaceState(null, '', location.pathname); setTimeout(openCredit, 200);

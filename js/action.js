@@ -176,7 +176,7 @@ function setFrame(spec) {
   ui.agTitle.textContent = spec.title || '';
   const gear = (spec.boosts || []).filter(b => b.icon).map(b => b.label.replace(/\s*\((설치됨|가방)\)/, '')); ui.agGear.textContent = gear.join('   ·   ');
   const f = FOOT[spec.type] || ['', () => []]; ui.agTip.textContent = spec.tip || f[0];
-  ui.agKeys.innerHTML = coarse() ? '<span><em>👆 화면 아래 버튼으로 조작해요</em></span>' : f[1](spec).map(([k, l]) => `<span><kbd>${esc(k)}</kbd><em>${esc(l)}</em></span>`).join('');
+  ui.agKeys.innerHTML = coarse() ? '<span><em>화면 아래 버튼으로 조작해요</em></span>' : f[1](spec).map(([k, l]) => `<span><kbd>${esc(k)}</kbd><em>${esc(l)}</em></span>`).join('');
   for (const k in uiCache) delete uiCache[k]; ui.agBar.style.background = BARC[spec.type] || '#e08a1e'; ui.agBar.style.width = '100%'; ui.agStat.textContent = ''; ui.agHearts.innerHTML = ''; ui.agClock.textContent = '00:00';
 }
 const fx = [];
@@ -797,7 +797,7 @@ function GAME_deepcall(spec) {
         g.fillStyle = 'rgba(10,12,20,.82)'; g.beginPath(); g.arc(cxr, cyr, R2 + 6, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.15)'; g.lineWidth = 6; g.beginPath(); g.arc(cxr, cyr, R2, 0, 7); g.stroke();
         g.strokeStyle = col; g.lineCap = 'round'; g.beginPath(); g.arc(cxr, cyr, R2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (curT / CD)); g.stroke(); g.lineCap = 'butt';
         g.fillStyle = col; g.font = JUA(34 + fr * 10); g.textAlign = 'center'; g.fillText(String(n), cxr, cyr + 12); g.fillStyle = '#e9ecf5'; g.font = FONT(11, 1); g.fillText('초 안에!', cxr, cyr + R2 + 22); }
-      const ay = vy + vh + 10; panel(vx, ay, vw, 44, 10, PAL.panel, PAL.line); g.fillStyle = PAL.muted; g.font = FONT(11.5, 1); g.textAlign = 'left'; g.fillText('🔊 음성', vx + 12, ay + 27); wave(vx + 70, ay + 6, vw - 86, 32, t, cur && !cur.done && st === 1 ? cur.wave : '');
+      const ay = vy + vh + 10; panel(vx, ay, vw, 44, 10, PAL.panel, PAL.line); g.fillStyle = PAL.muted; g.font = FONT(11.5, 1); g.textAlign = 'left'; g.fillText('음성', vx + 12, ay + 27); wave(vx + 70, ay + 6, vw - 86, 32, t, cur && !cur.done && st === 1 ? cur.wave : '');
       if (st >= 2 && sub) { /* ② 질문 단계부터: 대표(?)의 대답을 영상 아래쪽 자막으로 */ const narr = /^\(/.test(sub); g.font = FONT(15, 1); const Ls = lines(sub, vw - 56).slice(0, 3), ch = 34 + Ls.length * 21, cy0 = vy + vh - ch - 12;
         g.fillStyle = 'rgba(10,12,22,.86)'; rr(vx + 14, cy0, vw - 28, ch, 12); g.fill(); g.strokeStyle = narr ? 'rgba(255,255,255,.18)' : 'rgba(150,120,255,.6)'; g.lineWidth = 1.5; g.stroke();
         g.fillStyle = narr ? '#b9bfd6' : '#b9a6ff'; g.font = FONT(12, 1); g.textAlign = 'left'; g.fillText(narr ? '상황' : '대표(?)의 대답', vx + 28, cy0 + 20); g.fillStyle = '#fff'; g.font = FONT(15, 1); Ls.forEach((l, i) => g.fillText(l, vx + 28, cy0 + 42 + i * 21)); }
@@ -926,7 +926,7 @@ function GAME_databal(spec) {
         card(xx, yy, cw, ch, 16); g.fillStyle = '#7a5af5'; g.font = FONT(12.5, 1); g.textAlign = 'left'; g.fillText(`직원 데이터 #${c.id}`, xx + 18, yy + 26);
         AT.forEach((a, k) => { const v = c[a.k] === 'a' ? a.a : a.b; g.font = FONT(12.5, 1); const tw = g.measureText(v).width + 18; const px = xx + 18 + k * ((cw - 36) / 3); g.fillStyle = c[a.k] === 'a' ? '#ffe2c2' : '#d9e8ff'; rr(px, yy + 38, tw, 24, 12); g.fill(); g.fillStyle = PAL.ink; g.fillText(v, px + 9, yy + 55); });
         g.fillStyle = c.sus ? '#fdeae7' : '#e6f7f2'; rr(xx + 14, yy + 74, cw - 28, 92, 10); g.fill(); g.strokeStyle = c.sus ? PAL.red : PAL.teal; g.lineWidth = 1.5; g.stroke();
-        g.fillStyle = c.sus ? '#a8322a' : '#0f6f63'; g.font = FONT(12.5, 1); g.fillText(c.sus ? '🚩 행동 기록 · 위험 신호 있음' : '✅ 행동 기록 · 평소와 같음', xx + 26, yy + 96);
+        g.fillStyle = c.sus ? '#a8322a' : '#0f6f63'; g.font = FONT(12.5, 1); g.fillText(c.sus ? '! 행동 기록 · 위험 신호 있음' : '✓ 행동 기록 · 평소와 같음', xx + 26, yy + 96);
         g.fillStyle = PAL.ink; g.font = FONT(15, 1); wrap(c.beh, xx + 26, yy + 122, cw - 52, 20, 2);
         g.fillStyle = PAL.gray; g.font = FONT(12.5, 1); g.fillText('정답(라벨)', xx + 18, yy + 200); g.fillStyle = PAL.ink; g.font = FONT(11.5); g.fillText('행동과 맞지 않으면 버려요', xx + 18, yy + 220);
         g.save(); g.translate(xx + cw - 92, yy + 210); g.rotate(-0.06); g.fillStyle = c.atk ? '#fdeae7' : '#e6f7f2'; rr(-70, -24, 144, 48, 9); g.fill(); g.strokeStyle = c.atk ? PAL.red : PAL.teal; g.lineWidth = 3; g.stroke(); g.fillStyle = c.atk ? PAL.red : PAL.teal; g.font = JUA(24); g.textAlign = 'center'; g.fillText(c.atk ? '공격 계정' : '정상 계정', 2, 9); g.restore();
@@ -1048,7 +1048,7 @@ function GAME_factcheck(spec) {
       let yy = top + 90; g.font = FONT(13.5, 1); for (const f of rd.facts) { g.fillStyle = PAL.teal; g.fillText('•', lx + 18, yy); g.fillStyle = PAL.ink; const n = wrap(f, lx + 32, yy, lw - 52, 19, 3); yy += n * 19 + 12; }
       // ---- AI 답변
       const rx = lx + lw + 20, rw = W - rx - 18; panel(rx, top, rw, lh, 14, PAL.panel, PAL.line);
-      g.font = FONT(13, 1); const q = '🙋 ' + rd.q, qw = Math.min(rw - 40, g.measureText(q).width + 26); g.fillStyle = '#2f8f80'; rr(rx + rw - qw - 14, top + 12, qw, 30, 12); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(q, rx + rw - qw + 0, top + 32);
+      g.font = FONT(13, 1); const q = '' + rd.q, qw = Math.min(rw - 40, g.measureText(q).width + 26); g.fillStyle = '#2f8f80'; rr(rx + rw - qw - 14, top + 12, qw, 30, 12); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(q, rx + rw - qw + 0, top + 32);
       const av = img('assets/npc/fix_neutral.jpg'); if (av) { g.save(); g.beginPath(); g.arc(rx + 32, top + 70, 18, 0, 7); g.clip(); g.drawImage(av, rx + 14, top + 52, 36, 36); g.restore(); }
       g.fillStyle = '#9fe3d3'; g.font = FONT(12.5, 1); g.fillText('픽스 (AI 비서)의 답변', rx + 58, top + 66); g.fillStyle = PAL.muted; g.font = FONT(11, 1); g.fillText(reveal ? '정답 공개 — Space로 다음' : '원본에 없거나 다른 내용을 고르세요', rx + 58, top + 82);
       const A = rd.ans, ay = top + 98, bottom = top + lh - 56, rh = Math.min(62, (bottom - ay) / A.length - 6); rows = [];
@@ -1106,7 +1106,7 @@ function finish(ok, score, skipped) {
   const ico = skipped ? ['–', '#9aa3bf'] : ok ? ['✓', '#17a99a'] : ['✗', '#d9473a'];
   setTimeout(() => { stage = 'result'; $c().hidden = false;
     $c().innerHTML = `<div><div class="rico" style="background:${ico[1]}">${ico[0]}</div><h2>${tier}</h2>${skipped ? '' : `<div class="score">${Math.round(sc * 100)}점</div>`}
-      ${spec.learn ? `<div class="learn">💡 ${esc(spec.learn)}</div>` : ''}<div class="tutbtns" style="margin-top:14px"><button type="button" class="tutback" id="agRetry">${coarse() ? '다시하기' : '다시하기 (R)'}</button><button type="button" id="agDone">${coarse() ? '계속' : '계속 (Space)'}</button></div><div class="hint"><kbd>R</kbd> 처음 설명부터 다시 · <kbd>Space</kbd> 결과 확정하고 계속</div></div>`;
+      ${spec.learn ? `<div class="learn">${esc(spec.learn)}</div>` : ''}<div class="tutbtns" style="margin-top:14px"><button type="button" class="tutback" id="agRetry">${coarse() ? '다시하기' : '다시하기 (R)'}</button><button type="button" id="agDone">${coarse() ? '계속' : '계속 (Space)'}</button></div><div class="hint"><kbd>R</kbd> 처음 설명부터 다시 · <kbd>Space</kbd> 결과 확정하고 계속</div></div>`;
     $c().querySelector('#agRetry').onclick = () => { sound.play('click'); playAction.reintro?.(); };
     $c().querySelector('#agDone').onclick = () => { close(); resolveFn({ ok: !!ok && !skipped, score: skipped ? 0 : sc, skipped }); };
     // 점수 올라가는 연출 + 점수대별 효과음 (80점 이상 팡파르 · 성공 밝은 소리 · 실패/낮은 점수 내려가는 소리)
@@ -1127,8 +1127,8 @@ export function playAction(spec) {
     const how = esc(spec.how).replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>');
     $c().hidden = false; let pg = 0; const HT = HOWTO[spec.type] || [spec.goal, spec.how || '', '규칙에 맞게 처리하면 통과!'];
     const HEAD = ['이런 게임이에요', '이럴 땐 이렇게!', '이렇게 하면 통과!'];
-    const keysH = coarse() ? '<div class="keys"><span>👆 게임 화면 아래에 나오는 버튼이나 화면을 눌러 조작해요</span></div>' : FOOT[spec.type] ? `<div class="keys">${FOOT[spec.type][1](spec).map(([k, l]) => `<span><kbd>${esc(k)}</kbd>${esc(l)}</span>`).join('')}</div>` : '';
-    const ICON = ['👀', '💡', '✅'];
+    const keysH = coarse() ? '<div class="keys"><span>게임 화면 아래에 나오는 버튼이나 화면을 눌러 조작해요</span></div>' : FOOT[spec.type] ? `<div class="keys">${FOOT[spec.type][1](spec).map(([k, l]) => `<span><kbd>${esc(k)}</kbd>${esc(l)}</span>`).join('')}</div>` : '';
+    const ICON = ['<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>'];
     const render = () => { $c().classList.add('full'); $c().innerHTML = `<div class="tut">
       <div class="tuthd"><span class="tag">미니게임 안내</span><div class="tutttl"><small>STEP ${pg + 1} / 3</small><h4>${HEAD[pg]}</h4></div>
         <div class="tutdots">${[0, 1, 2].map(k => `<i class="${k === pg ? 'on' : k < pg ? 'done' : ''}"></i>`).join('')}</div></div>

@@ -239,7 +239,7 @@ button.go{background:var(--warn);color:#fff}
 #get .row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
 #get .row small{font-size:12px;color:var(--muted);margin-left:auto}
 #timer.hold{background:#5b6078;animation:none}
-#timer.hold::before{content:"⏸ ";font-size:.7em;vertical-align:.12em}
+#timer.hold::before{content:"";display:inline-block;width:.34em;height:.6em;border-left:.12em solid currentColor;border-right:.12em solid currentColor;margin-right:.35em;vertical-align:.02em}
 @keyframes gspin{to{transform:rotate(360deg)}}
 @keyframes gpop{from{transform:scale(.3) rotate(-14deg)}to{transform:none}}
 @media (max-width:640px){#get{grid-template-columns:76px 1fr;gap:10px;padding:12px}#get .gIcon{width:76px;height:76px}#get .gIcon img{width:64px;height:64px;border-radius:16px}#get h3{font-size:20px}#get p{font-size:13px}#get .row small{margin-left:0;width:100%}}
@@ -291,6 +291,7 @@ p,li,#dlgBody,#otx,.tuttx,.learn,#startText,#endText,#sumText,#resText,#dayText,
 #opening .oprog{position:absolute;left:0;right:0;top:0;height:4px;background:rgba(255,255,255,.08)}#opening .oprog i{display:block;height:100%;width:0;background:#5ef2b0;transition:width .4s}
 @media (max-width:640px){#opening .oc{width:28vw}#opening .ochars{bottom:calc(22vh + 30px)}}
 </style>
+<link rel="stylesheet" href="css/glass.css">
 </head><body>
 <canvas id="c" tabindex="0" aria-label="루프랩 사무실과 지하 벙커 3D 맵"></canvas>
 
@@ -343,7 +344,7 @@ p,li,#dlgBody,#otx,.tuttx,.learn,#startText,#endText,#sumText,#resText,#dayText,
     <span class="tag" id="getTag"></span>
     <p id="getDesc"></p>
     <div class="gUse" id="getUse"></div>
-    <div class="row"><button id="getOk" type="button" class="go">가방에 넣기</button><button id="getBack" type="button">도로 내려놓기</button><small>⏸ 제한 시간이 멈춰 있어요</small></div>
+    <div class="row"><button id="getOk" type="button" class="go">가방에 넣기</button><button id="getBack" type="button">도로 내려놓기</button><small><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M9 6v12M15 6v12"/></svg>제한 시간이 멈춰 있어요</small></div>
   </div>
 </div>
 <div id="toast" role="status"><img id="toastImg" alt=""><div><b id="toastTitle"></b><span id="toastText"></span></div></div>
@@ -392,7 +393,7 @@ p,li,#dlgBody,#otx,.tuttx,.learn,#startText,#endText,#sumText,#resText,#dayText,
 <div class="dim" id="dayCard" hidden><div class="pick"><div class="dn" id="dayN">DAY 1</div><h2 id="dayTitle"></h2><span class="loc" id="dayLoc"></span><p id="dayText" style="margin-top:10px"></p><div class="res-btns"><button id="dayGo" class="go" type="button">시작</button></div></div></div>
 <div id="dlg" hidden><div id="stage"><div class="fig r off" id="figR"></div><div class="fig l off" id="figL"></div></div><div id="box"><span class="nm" id="dlgName"></span><div id="dlgBody"></div></div></div>
 <div class="dim" id="summary" hidden><div class="pick"><h2 id="sumTitle">하루 끝</h2><p id="sumText"></p><div class="deltas" id="sumDeltas"></div><div class="learned" id="sumLearn"></div><div class="res-btns"><button id="sumGo" class="go" type="button">다음 날로</button></div></div></div>
-<div class="dim" id="ending" hidden><div class="pick endpick"><div class="endgrid"><div class="endl"><img id="endImg" alt=""><span class="tag" style="display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#7a5af5;border-radius:999px;padding:2px 10px">엔딩</span><h2 id="endTitle"></h2><p id="endText"></p><div class="deltas" id="endStats"></div></div><div class="endr"><div id="endTraits" class="traits"></div><div class="learned" id="endLog"></div></div></div><div class="res-btns endbtns"><button id="endMain" class="go" type="button">🎬 엔딩 크레딧 보기</button><button id="endAgain" type="button">바로 다시 시작하기</button></div></div></div>
+<div class="dim" id="ending" hidden><div class="pick endpick"><div class="endgrid"><div class="endl"><img id="endImg" alt=""><span class="tag" style="display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#7a5af5;border-radius:999px;padding:2px 10px">엔딩</span><h2 id="endTitle"></h2><p id="endText"></p><div class="deltas" id="endStats"></div></div><div class="endr"><div id="endTraits" class="traits"></div><div class="learned" id="endLog"></div></div></div><div class="res-btns endbtns"><button id="endMain" class="go" type="button">엔딩 크레딧 보기</button><button id="endAgain" type="button">바로 다시 시작하기</button></div></div></div>
 <div class="dim" id="confirmR" hidden style="z-index:45"><div class="pick" style="max-width:400px"><h2>다시 시작하시겠습니까?</h2><p>맨 처음 60초 준비부터 다시 시작해요. 지금까지의 기록은 지워져요.<br><b>R</b> 한 번 더 → 다시 시작 · <b>스페이스</b> → 계속하기</p><div class="res-btns"><button class="go" id="rYes" type="button">처음부터 다시 시작</button><button id="rNo" type="button">계속하기</button></div></div></div>
 <div id="fade"></div>
 
@@ -1688,7 +1689,7 @@ function showInstInfo(id){const gd=GEAR[id],st=STATIONS[S.installed[id]]||{name:
   pop.innerHTML=`<img src="${gearIcon(id,96)}" alt="" style="width:56px;height:56px;float:right;margin-left:8px;border-radius:10px"><h5>${esc(gd.name)}</h5><p style="font-size:11px;color:var(--muted)">설치됨 · ${esc(st.name)}</p><p>${esc(gd.desc)}</p><div class="use"><b>설치 효과</b><br>${esc(INSTALL_TEXT[id]||'')}<br>${esc(ITEM_USE[id]||'')}</div><div class="btns"><button type="button" class="go">${KT('닫기 (스페이스)','닫기')}</button></div>`;
   pop.style.left=Math.max(8,innerWidth/2-125)+'px';pop.style.top=(innerHeight/2)+'px';pop.style.transform='translateY(-50%)';pop.hidden=false;pop.querySelector('button').onclick=closePop;sound.play('click');}
 const seals=[];
-function showSeals(){if(!S||!S.taken||seals.length)return;for(const it of gear){if(S.taken.includes(it.id))continue;const s=labelSprite('⛔ 봉인 · 오염 의심','#fff','rgba(170,32,32,.92)');s.position.set(it.x,1.25,it.z);s.scale.set(1.05,0.26,1);OFF.add(s);
+function showSeals(){if(!S||!S.taken||seals.length)return;for(const it of gear){if(S.taken.includes(it.id))continue;const s=labelSprite('봉인 · 오염 의심','#fff','rgba(170,32,32,.92)');s.position.set(it.x,1.25,it.z);s.scale.set(1.05,0.26,1);OFF.add(s);
   const r=pool(it.x,it.z,0.6,0xff3a2a,0.45,0.03);seals.push(s,r);}}
 function bubbleFix(t){const a=agents.find(q=>q.key==='fix');if(a){a.bub.userData.set(t);a.bub.visible=true;a.bubOn=3;}}
 
@@ -2075,8 +2076,8 @@ async function runGame(spec,task){
   const sp={...spec,mod:{},boosts:[],day:S.day};if(task&&task.adjust)task.adjust(G,sp);
   for(const id in (spec.gear||{})){const g=spec.gear[id];const inst=S.installed[id],carry=S.bags[player.key].includes(id);
     if(inst||carry){Object.assign(sp.mod,g.mod);sp.boosts.push({icon:gearIcon(id,64),label:g.label+(inst?' (설치됨)':' (가방)')});}}
-  if(S.stats.E<15){sp.time=(spec.time||40)*0.7;sp.boosts.push({label:'🥵 탈진 직전 · 시간 -30%'});}
-  else if(S.stats.E<30){sp.time=(spec.time||40)*0.85;sp.boosts.push({label:'😮‍💨 지침 · 시간 -15%'});}
+  if(S.stats.E<15){sp.time=(spec.time||40)*0.7;sp.boosts.push({label:'탈진 직전 · 시간 -30%'});}
+  else if(S.stats.E<30){sp.time=(spec.time||40)*0.85;sp.boosts.push({label:'지침 · 시간 -15%'});}
   UI.blocking=true;hideCard();keys.clear();inGame=true;
   let r;try{r=AUTO?{ok:Math.random()<0.7,score:0.75,skipped:false}:await playAction(sp);}finally{inGame=false;}UI.blocking=false;
   G.fx({E:-7});return r;
@@ -2172,7 +2173,7 @@ function showSummary(){
   $('sumTitle').textContent=`DAY ${S.day} 끝 · ${d.title}`;
   $('sumText').textContent=S.day<7?`밤이 되어 휴게실에서 쉬었어요. 체력 +${night}${S.installed.blanket?' (담요 효과 포함)':''}.`:'7일째 밤이 깊었어요. 이제 결과를 확인할 시간이에요.';
   $('sumDeltas').innerHTML=['S','T','E'].map(k=>{const v=dd[k]||0;return `<span class="${v>0?'up':v<0?'dn':''}">${STAT_LABEL[k]} ${v>0?'+':''}${v} → ${S.stats[k]}</span>`;}).join('');
-  $('sumLearn').innerHTML=S.dayLearn.map(t=>`<div>💡 ${esc(t)}</div>`).join('');
+  $('sumLearn').innerHTML=S.dayLearn.map(t=>`<div>${esc(t)}</div>`).join('');
   $('sumGo').textContent=S.day<7?`DAY ${S.day+1}로`:'엔딩 보기';
   $('summary').hidden=false;UI.blocking=true;{const tot=(dd.S||0)+(dd.T||0);sound.play(tot>=8?'scoreHi':tot>=0?'scoreMid':'scoreLow');}
 }
@@ -2307,7 +2308,7 @@ $('resGo').addEventListener('click',()=>{
 });
 $('startGo').addEventListener('click',()=>{startChallenge();canvas.focus();});
 $('startTitle').textContent='비상 경보! 60초 안에 챙기세요';
-$('startText').innerHTML=`<span class="brief"><span><i>⏱</i><em><b>60초 뒤</b> 1층이 완전히 잠겨요</em></span><span><i>🎒</i><em>장비를 챙겨 <b>지하 벙커</b>로 내려가요</em></span><span><i>⚖️</i><em>가방은 <b>4칸 + 3칸</b>뿐, 꼭 필요한 것만!</em></span></span>`;
+$('startText').innerHTML=`<span class="brief"><span><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg></i><em><b>60초 뒤</b> 1층이 완전히 잠겨요</em></span><span><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4 12h16"/></svg></i><em>장비를 챙겨 <b>지하 벙커</b>로 내려가요</em></span><span><i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7.5" height="6" rx="1.5"/><rect x="13.5" y="5" width="7.5" height="6" rx="1.5"/><rect x="3" y="14" width="7.5" height="6" rx="1.5"/><path d="M13.5 17h7.5"/></svg></i><em>가방은 <b>4칸 + 3칸</b>뿐, 꼭 필요한 것만!</em></span></span>`;
 
 /* ================= 일시정지 ================= */
 function setPause(on){if(on&&(!$('loading').hidden||!$('result').hidden||!$('ending').hidden))return;paused=on;$('pause').hidden=!on;if(on)mountSettings($('pSet'));keys.clear();if(!on){clock.getDelta();canvas.focus();}
