@@ -167,6 +167,18 @@ h1 span{display:block;color:#ffcf7a}
 .finale .duo img+img{margin-left:-34px;transition-delay:.35s}
 .finale.go .duo img{opacity:1;transform:none}
 .finale .end{font-family:var(--display);font-size:46px;color:#ffcf7a;letter-spacing:.12em;margin-top:24px}
+.finale .fimg{position:relative;margin:0;width:min(1120px,94vw,calc(62vh * 1.777))}
+.finale .fimg::before{content:"";position:absolute;inset:8% 10%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,170,80,.28),rgba(124,92,255,.14) 55%,transparent 75%);filter:blur(40px);opacity:0;transition:opacity 2.4s .6s}
+.finale.go .fimg::before{opacity:1}
+.finale .fimg img{position:relative;display:block;width:100%;aspect-ratio:1672/941;object-fit:cover;border:0;border-radius:0;box-shadow:none;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);mask-composite:intersect;
+  opacity:0;transform:scale(1.06);filter:brightness(.35) saturate(.6);transition:opacity 2s,transform 7s cubic-bezier(.2,.7,.2,1),filter 2.6s}
+.finale.go .fimg img{opacity:1;transform:none;filter:none}
+.finale .fimg+.end{position:relative;margin-top:-6px;font-size:clamp(34px,4.6vw,54px);
+  text-shadow:0 4px 0 #0d0b18,0 0 30px rgba(255,170,80,.65);opacity:0;transform:translateY(14px);transition:opacity 1.4s 1.8s,transform 1.4s 1.8s}
+.finale.go .fimg+.end{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.finale .fimg img,.finale .fimg+.end,.finale .fimg::before{transition:opacity .6s!important;transform:none!important;filter:none!important}}
 .finale .note2{font-size:14px;color:#b9afd2}
 #crHint{position:absolute;right:20px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;align-items:center;font-size:12.5px;color:#b9afd2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:7px 12px}
 #crHint kbd{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;font:700 11px var(--body);color:#2c2733;background:#fff;border-radius:5px;box-shadow:0 2px 0 #9b94a8;margin-right:5px}
@@ -306,7 +318,7 @@ h1 span{display:block;color:#ffcf7a}
     </section>
 
     <section class="finale" id="crFin">
-      <div class="duo"><img src="assets/credits/hero_chaerin.jpg" alt="홍채린"><img src="assets/credits/hero_boan.jpg" alt="서보안"></div>
+      <figure class="fimg"><picture><source srcset="assets/credits/finale.webp" type="image/webp"><img src="assets/credits/finale.jpg" alt="7일을 버텨 낸 새벽, 홍채린과 서보안이 하이파이브를 하고 고양이가 기지개를 켜요" loading="lazy"></picture></figure>
       <div class="end">THE END</div>
     </section>
   </div></div>
