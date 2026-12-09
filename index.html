@@ -388,11 +388,19 @@ $('tBig').onclick = () => { const s = store.settings(); s.bigText = !s.bigText; 
 $('tClear').onclick = () => { const b = $('tClear'); if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = '한 번 더 누르면 삭제'; b.classList.add('go'); return; } store.clear(); b.textContent = '삭제했어요'; b.disabled = true; $('bCont').disabled = true; $('contInfo').textContent = '저장된 기록이 없어요'; };
 $('tClose').onclick = () => { $('ovTeach').hidden = true; };
 /* 메뉴 단축키 (화면 표시 없이) */
+function menuSel(b) { document.querySelectorAll('#menu .btns button').forEach(x => x.classList.toggle('sel', x === b)); if (b) b.focus({ preventScroll: true }); }
+document.querySelectorAll('#menu .btns button').forEach(b => { b.addEventListener('pointerenter', () => { if (!b.disabled) menuSel(b); }); });
+document.querySelector('#menu .btns').addEventListener('pointerleave', () => menuSel(null));
 const HK = { sGo: 'Space', sNo: 'X', bNew: 'N', bCont: 'Space', bEnd: 'E', bTeach: 'T', bCredit: 'C', nYes: 'Space', nNo: 'X', eClose: 'Space', e1Close: 'Space', tSound: 'S', tBig: 'B', tClear: 'X', tClose: 'Space' };
 const CODE_OF = l => l === 'Space' ? 'Space' : 'Key' + l;
 addEventListener('keydown', e => {
   const open = [...document.querySelectorAll('.ov')].reverse().find(o => !o.hidden);
   if (e.key === 'Escape') { document.querySelectorAll('.ov').forEach(o => o.hidden = true); return; }
+  /* 메인 메뉴: ↑↓(W·S)로 고르고 Space·Enter로 누르기 */
+  if (!open && !CR.on) { const mb = [...document.querySelectorAll('#menu .btns button')].filter(b => !b.disabled), cur = mb.indexOf(document.querySelector('#menu .btns button.sel'));
+    if (e.code === 'ArrowDown' || e.code === 'ArrowUp' || e.code === 'KeyS' || e.code === 'KeyW') { e.preventDefault(); if (!mb.length) return; const d = (e.code === 'ArrowDown' || e.code === 'KeyS') ? 1 : -1;
+      menuSel(mb[cur < 0 ? (d > 0 ? 0 : mb.length - 1) : (cur + d + mb.length) % mb.length]); sound.play('count'); return; }
+    if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') && cur >= 0 && !e.repeat) { e.preventDefault(); mb[cur].click(); return; } }
   if (e.repeat) return;
   if (open && open.id === 'ovSetup') { const k = e.code; if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); SETUP.dev = SETUP.dev === 'pc' ? 'tablet' : 'pc'; sound.play('click'); syncSetup(); return; }
     if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); const L = ['easy', 'normal', 'hard'], i = L.indexOf(SETUP.diff); SETUP.diff = L[(i + (k === 'ArrowDown' ? 1 : 2)) % 3]; sound.play('click'); syncSetup(); return; }

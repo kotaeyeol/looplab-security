@@ -106,10 +106,10 @@ button:not(.go) kbd.k{background:rgba(44,39,51,.06);border-color:rgba(44,39,51,.
 .btns button i{position:relative;flex:none;width:58px;height:58px;display:grid;place-items:center;border-radius:17px;
   background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--tint) 40%,transparent),transparent 70%)}
 .btns button i img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
-.btns button:hover:not(:disabled){transform:translateX(6px);border-color:color-mix(in srgb,var(--tint) 70%,#fff);
+.btns button:hover:not(:disabled),.btns button.sel:not(:disabled){transform:translateX(6px);border-color:color-mix(in srgb,var(--tint) 70%,#fff);
   background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 34px rgba(6,4,20,.5),0 0 0 1px color-mix(in srgb,var(--tint) 55%,transparent),0 0 30px color-mix(in srgb,var(--tint) 45%,transparent)}
-.btns button:hover:not(:disabled) i img{transform:scale(1.12) rotate(-6deg)}
+.btns button:hover:not(:disabled) i img,.btns button.sel:not(:disabled) i img{transform:scale(1.12) rotate(-6deg)}
 .btns button:active:not(:disabled){transform:translateX(4px) scale(.98)}
 #bNew{--tint:#f26a5a}#bCont{--tint:#1fbfa9}#bEnd{--tint:#ffb347}#bTeach{--tint:#9b7bff}#bCredit{--tint:#ff7eb3}
 .btns button.go{min-height:78px;color:#3a1f18;text-shadow:none;border:1px solid rgba(255,255,255,.9);
@@ -117,7 +117,7 @@ button:not(.go) kbd.k{background:rgba(44,39,51,.06);border-color:rgba(44,39,51,.
   box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(242,106,90,.18),0 14px 34px rgba(6,4,20,.5),0 0 34px rgba(242,106,90,.45)}
 .btns button.go>span{font-size:22px}
 .btns button.go small{color:#9a5c4c}
-.btns button.go:hover{background:linear-gradient(180deg,#fff,#ffe1cf);border-color:#fff;
+.btns button.go:hover,.btns button.go.sel{background:linear-gradient(180deg,#fff,#ffe1cf);border-color:#fff;
   box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(242,106,90,.2),0 16px 38px rgba(6,4,20,.55),0 0 0 3px rgba(242,106,90,.35),0 0 44px rgba(242,106,90,.6)}
 .btns button:disabled{opacity:1;cursor:not-allowed;color:rgba(236,230,246,.6);background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);box-shadow:0 8px 22px rgba(6,4,20,.35)}
 .btns button:disabled small{color:rgba(236,230,246,.45)}
@@ -319,3 +319,5 @@ html #ag .tbtns button{border-radius:13px;font:700 15px 'Noto Sans KR',sans-seri
 @media (max-width:760px){#box .q .chint{display:none}}
 @media (min-width:761px) and (max-height:860px){.btns{gap:9px;margin-top:16px}.btns button{min-height:60px}.btns button.go{min-height:66px}
   .btns button i{width:50px;height:50px}.btns button i img{width:54px;height:54px}#menu h1{margin-top:8px}.foot{margin-top:12px}}
+
+.btns button:focus-visible{outline:none}
