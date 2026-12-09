@@ -1,0 +1,96 @@
+
+dorms-check 0.8.2 · 만들기 전부터 올린 뒤까지 돕는 교사 앱 코치
+  처음이면: dcheck menu 로 단계별 기능 메뉴를 브라우저에서 열어 보세요(--text 는 터미널 번호 메뉴).
+  dcheck menu serve                          기능 버튼 화면을 띄우고, 누르면 AI 세션이 바로 시작(AI 는 dcheck menu wait 로 기다림)
+
+  만들기 전
+  dcheck design [--idea "<앱 한 줄 설명>"]    사전 설계: 데이터·로그인·서버 사용량·학교 도입을 미리 정하기
+  dcheck design decide --id <항목> --choice <값> [--reason "<이유>"]
+  만드는 중
+  dcheck cost guide [--scale ..] [--ai ..] [--login ..] [--event ..]   사용량 길잡이: 이 앱에서 먼저 볼 것부터(설계 → 무료 → 요금제)
+  dcheck cost open <항목> [--step <번호>]       길잡이 단계의 화면(설정 · 한도 페이지)을 브라우저로 열기
+  dcheck cost                                서버 사용량: 요금을 헛쓰는 코드 무늬 찾기
+  dcheck cost estimate --users <명> [--interval <초>]   한 달 요청 어림셈
+  dcheck cost guard                          비용 한도·알림 켜는 곳(Vercel·Supabase·Cloudflare·Netlify)
+  dcheck cost tools [--run size|knip]        오픈소스 도구 소개·실행
+  dcheck harness                             AI 보안 하네스: 코드를 바꿀 때마다 도는 맥락 없는 보안 점검 봇 · 약속 · 지킴이(고른 것만, 이 프로젝트 안에만)
+  dcheck harness add --items <이름,이름|recommended|all> [--confirm-apply]   계획 보기 · 넣기
+  dcheck harness remove --items <이름,이름> [--confirm-apply]              빼기
+  dcheck cost decide --id <항목> --choice do|skip|later|done [--reason "<이유>"]
+
+  올리기 전 · 학교에서 쓰기 · 올린 뒤
+  dcheck detect                              프로젝트 구성 확인
+  dcheck init --name <앱> --url <주소>         점검 설정 생성
+  dcheck scan --url <주소> [--json]           공개 응답·로컬 코드 검사와 결과 저장
+  dcheck scan --code-only [--json]            로컬 코드만 검사
+  dcheck status                              확인한 위험·권고·미확인 항목 보기
+  dcheck report                              저장한 점검 보고서 보기
+  dcheck submit                              보관용 증빙팩 생성
+
+  필요한 경우 --track security,edzip,protection 중 원하는 항목을 고르세요.
+  기본값은 security입니다. 서류와 앱 보호 기능은 별도로 선택합니다.
+  dcheck judge --in <JSON>                    직접 확인한 추가 근거 기록
+  dcheck edzip prepare                       에듀집 서류 작성 계획 저장
+  dcheck edzip prepare --apply --plan-sha256 <값> --confirm-apply --answers <JSON>
+  dcheck edzip council --approved-url <주소> --confirm-apply
+  dcheck interview [--answers <JSON>]         권리·이용 범위·도름스 앱 주소 질문 또는 답변 저장
+  dcheck protect plan                        앱 보호 변경 계획 저장(출처 안내·이용 안내 화면 포함)
+  dcheck protect apply --plan-sha256 <값> --confirm-apply
+  dcheck protect restore [--from <경로>|--all] [--force]  적용 전 백업 복원
+  dcheck protect compare --url <의심 주소>      복제 의심 주소에서 내 출처 표식·빌드 지문 찾기(기록 저장)
+  dcheck verify [--url <운영 주소>]           앱 보호 적용 전후 산출물 비교(+운영 주소에서 안내 확인)
+
+  심층 점검(정밀 보안 감사, 요청할 때만):
+  dcheck audit plan [--profile quick|standard|deep] [--scope <경로,경로>] [--budget <N>]
+  dcheck audit prompt --role hunter|verifier|critic --agent <ID> [--group <N>|--units <ID,..>|--fingerprint <지문>]
+  dcheck audit lint --agent <ID> --in <JSON>       돌려주기 전 형식만 확인(바꾸지 않음)
+  dcheck audit merge --agent <ID> --in <JSON>      찾은 결과·범위 비평을 범위표에 넣기
+  dcheck audit record --agent <ID> --in <JSON>     반박 검증·최종 확인 기록
+  dcheck audit promote --agent <ID> --file <경로>   작업 폴더의 결과물을 증거로 옮기기
+  dcheck audit check | report [--run <폴더>]
+
+  학교 운영 보안 절차(강제 아님, 하나씩 고르기):
+  dcheck ops [--supabase-config [--supabase-ref <번호>]] [--json]   지금 상태·켜면 생기는 일·학교 서류 초안
+  dcheck ops decide --id <항목> --choice do|skip|later|done --reason "<사유>"
+
+  이전 버전 정리: dcheck hooks status|uninstall [--agents codex,claude,gemini,antigravity] [--json]
+  status는 기존 설정을 읽고, uninstall은 백업 후 도름스가 넣은 항목만 제거합니다.
+  init은 설정 파일, scan은 .dorms-check의 검사 결과·보고서·이력을 저장합니다.
+  서류 생성과 앱 보호 적용은 각 명령의 승인 절차를 따릅니다.
+  보안 점검은 공개 응답과 확인 가능한 코드를 살펴보는 최소 점검입니다.
+  확인하지 못한 항목은 미확인으로 남깁니다. 전체 안전을 보장하거나 앱 등록을 막지 않습니다.
+  도름스 마크는 서버가 공개 주소를 다시 검사해 발급합니다.
+
+스택 감지
+  프레임워크: 정적 HTML
+  Supabase : 아니오
+  적용 태그: static
+  빌드 산출물: . (protection 트랙 검사 대상)
+v 설정 생성: dorms-check.config.json
+  app.url(배포 주소)·tracks·ownershipConfirmed 를 확인해주세요.
+> 공개 응답 점검: https://kotaeyeol.github.io/looplab-security/
+> 공개된 데이터 접근 설정 점검
+
+보안 최소 점검: 공개 화면 최소 점검 완료
+  확인 31건 · 미확인 5건 · 해당 없음 6건
+  [권고] Content-Security-Policy: content-security-policy 보완 권장: 누락
+  [권고] 클릭재킹 방어(X-Frame-Options / frame-ancestors): x-frame-options 보완 권장: X-Frame-Options와 CSP frame-ancestors 모두 없음
+  [권고] X-Content-Type-Options: nosniff: x-content-type-options 보완 권장: 누락
+  [권고] Referrer-Policy: referrer-policy 보완 권장: 누락
+  [권고] Permissions-Policy: permissions-policy 보완 권장: 누락
+  [권고] HTTPS 강제(HTTP→HTTPS 리다이렉트): HTTP 404
+  [미확인] 구버전 TLS 미사용: TLS 세부 버전은 별도로 측정하지 않았습니다.
+  [권고] CORS 설정: 와일드카드(*) 허용 — 공개 API면 무방, 인증 API면 위험
+  [미확인] 개인정보처리방침: 받은 HTML과 확인한 주소에서 방침을 찾지 못했습니다. 앱 안 팝업이나 로그인 뒤 화면은 확인하지 않았습니다.
+  [권고] 이용약관: 이용약관 페이지/링크 없음
+  [미확인] 익명 접근 차단(Supabase RLS): 공개 응답에서 점검에 필요한 DB 주소와 공개 키를 찾지 못했습니다. 내부 데이터 접근 권한은 확인하지 않았습니다.
+  [미확인] 익명 접근 차단(Firebase 규칙): 공개 응답에서 Firebase 데이터베이스 주소를 찾지 못했습니다. 내부 접근 권한은 확인하지 않았습니다.
+  [미확인] 미인증 API 접근: 공개 응답에서 점검할 내부 API 경로를 찾지 못했습니다.
+  [권고] 헤더 설정 위치: 헤더 설정 파일에서 보안 헤더 설정을 못 찾음(라이브 관측을 우선 신뢰)
+  [권고] 위험 코드 패턴(검토 후보): 검토가 필요한 위험 패턴 10건(문맥 확인 필요)
+  [권고] 학교 자체점검표 운영 항목(참고): 코드에서 흔적을 찾지 못한 항목: 탈퇴·퇴직 계정 삭제 기능, 관리자 2단계 인증, 로그인 실패 제한(캡차·잠금), 오래 쓰지 않으면 자동 로그아웃, 접속·권한 변경 기록 보관, 요청 횟수 제한
+  리포트: .dorms-check/REPORT.md
+  미확인은 실패도 통과도 아닙니다. 필요한 근거가 있으면 judge로 추가할 수 있습니다.
+  보안 점검은 공개 응답과 확인 가능한 코드를 살펴보는 최소 점검입니다.
+  확인하지 못한 항목은 미확인으로 남깁니다. 전체 안전을 보장하거나 앱 등록을 막지 않습니다.
+  도름스 마크는 서버가 공개 주소를 다시 검사해 발급합니다.

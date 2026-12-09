@@ -1,0 +1,15 @@
+{
+  "app": {
+    "name": "루프랩 보안팀, 7일의 방어",
+    "url": "https://kotaeyeol.github.io/looplab-security/",
+    "stack": "정적 HTML"
+  },
+  "tracks": [
+    "security"
+  ],
+  "edzipCase": null,
+  "teacher": {
+    "dormsHandle": ""
+  },
+  "ownershipConfirmed": true
+}
