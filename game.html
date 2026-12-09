@@ -1769,7 +1769,7 @@ function musicNow(){if(PHASE==='load')return null;if(PHASE==='opening')return op
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(sound.on)sound.ctx();},{capture:true}));
 const CODEKEY={KeyM:'m',KeyP:'p',KeyG:'g',KeyX:'x',KeyC:'c',KeyV:'v',KeyQ:'q',KeyE:'e',KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyR:'r',KeyF:'f',KeyN:'n',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',ShiftLeft:'shift',ShiftRight:'shift',ControlLeft:'control',ControlRight:'control',Space:' ',Enter:'enter',NumpadEnter:'enter',Escape:'escape'};
 const keyOf=e=>CODEKEY[e.code]||(e.key||'').toLowerCase();
-let choiceKey=null;
+let choiceKey=null,choiceNav=null;
 function primaryOpen(){for(const id of ['dayCard','summary','ending','result','start','pause']){const el=$(id);if(el&&!el.hidden)return el;}return null;}
 function openRestart(){$('confirmR').hidden=false;keys.clear();}
 function restartAll(){try{store.clear();}catch(_){}location.href='game.html?new=1';}
@@ -1784,7 +1784,7 @@ addEventListener('keydown',e=>{const k=keyOf(e);
   if(k==='m'&&!e.repeat){$('btnMus').click();return;}
   if(k==='escape'){if(!pop.hidden){closePop();return;}if(paused)setPause(false);return;}
   if(k==='p'&&!e.repeat){if(!$('dlg').hidden)return;const pr0=primaryOpen();if(pr0&&pr0.id!=='pause')return;setPause(!paused);return;}
-  if(!$('dlg').hidden){e.preventDefault();if(dlgQ&&dlgQ.choice){const m=e.code.match(/^(?:Digit|Numpad)([1-9])$/);if(m&&choiceKey&&!e.repeat)choiceKey(+m[1]);return;}if(k===' '&&!e.repeat)dlgAdvance();return;}
+  if(!$('dlg').hidden){e.preventDefault();if(dlgQ&&dlgQ.choice){const m=e.code.match(/^(?:Digit|Numpad)([1-9])$/);if(m&&choiceKey&&!e.repeat)choiceKey(+m[1]);else if(choiceNav){if(e.code==='ArrowUp'||e.code==='KeyW')choiceNav(-1);else if(e.code==='ArrowDown'||e.code==='KeyS')choiceNav(1);else if((e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat)choiceNav(0);}return;}if(k===' '&&!e.repeat)dlgAdvance();return;}
   const pr=primaryOpen();if(pr){if(!e.repeat){if(clickByHK(pr,k)){e.preventDefault();return;}if(k===' '){e.preventDefault();const bt=pr.querySelector('button.go:not([hidden])');if(bt)bt.click();}}return;}
   if(paused)return;
   if(GET||CH.phase==='hold'){e.preventDefault();if(GET&&!e.repeat&&GET.t>0.8){if(k===' ')closeGet(true);else if(k==='x')closeGet(false);}return;}
@@ -2065,7 +2065,10 @@ function choose(c){
     $('figL').innerHTML=figHtml(CK[player.key],'focused');$('figL').classList.remove('off');
     const opts=c.opts.map((o,i)=>{const ok=!o.need||o.need.some(id=>G.has(id));const tag=o.need?`<span class="tagi">${ok?GEAR[o.need[0]].code+' 사용':GEAR[o.need[0]].code+' 필요'}</span>`:'';
       return `<button type="button" data-i="${i}" class="${o.need?'need':''}"${ok?'':' disabled'}><span><kbd class="num">${i+1}</kbd>${esc(o.t)}${o.sub?`<br><small>${esc(o.sub)}</small>`:''}${!ok&&o.lock?`<br><small>${esc(o.lock)}</small>`:''}</span>${tag}</button>`;}).join('');
-    $('dlgBody').innerHTML=`<div class="q">${esc(c.q)}</div><div class="opts2">${opts}</div>`;
+    $('dlgBody').innerHTML=`<div class="q"><span>${esc(c.q)}</span>${KT('<small class="chint"><kbd>↑</kbd><kbd>↓</kbd> 고르고 <kbd>Space</kbd></small>','')}</div><div class="opts2">${opts}</div>`;
+    {const bs=[...$('dlgBody').querySelectorAll('.opts2 button')];let sel=-1;const setSel=i=>{sel=i;bs.forEach((b,j)=>b.classList.toggle('sel',j===i));};
+     bs.forEach((b,j)=>b.addEventListener('pointerenter',()=>{if(!b.disabled)setSel(j);}));
+     choiceNav=d=>{if(!d){if(sel>=0&&!bs[sel].disabled)bs[sel].click();return;}const ok=bs.map((b,j)=>b.disabled?-1:j).filter(j=>j>=0);if(!ok.length)return;let at=ok.indexOf(sel);at=at<0?(d>0?0:ok.length-1):(at+d+ok.length)%ok.length;setSel(ok[at]);sound.play('count');};}
     choiceKey=n=>{const b=$('dlgBody').querySelector(`button[data-i="${n-1}"]`);if(b&&!b.disabled)b.click();};
     $('dlgBody').querySelectorAll('button').forEach(b=>b.onclick=()=>{sound.play('click');dlgQ=null;$('dlg').hidden=true;$('figL').classList.add('off');$('figR').classList.add('off');UI.blocking=false;res(c.opts[+b.dataset.i]);});
   });

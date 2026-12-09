@@ -1129,7 +1129,7 @@ export function playAction(spec) {
     const HEAD = ['이런 게임이에요', '이럴 땐 이렇게!', '이렇게 하면 통과!'];
     const keysH = coarse() ? '<div class="keys"><span>게임 화면 아래에 나오는 버튼이나 화면을 눌러 조작해요</span></div>' : FOOT[spec.type] ? `<div class="keys">${FOOT[spec.type][1](spec).map(([k, l]) => `<span><kbd>${esc(k)}</kbd>${esc(l)}</span>`).join('')}</div>` : '';
     const ICON = ['<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>'];
-    const render = () => { $c().classList.add('full'); $c().innerHTML = `<div class="tut">
+    const render = () => { const prevH = $c().querySelector('.tut')?.offsetHeight || 0; $c().classList.add('full'); $c().innerHTML = `<div class="tut">
       <div class="tuthd"><span class="tag">미니게임 안내</span><div class="tutttl"><small>STEP ${pg + 1} / 3</small><h4>${HEAD[pg]}</h4></div>
         <div class="tutdots">${[0, 1, 2].map(k => `<i class="${k === pg ? 'on' : k < pg ? 'done' : ''}"></i>`).join('')}</div></div>
       <div class="tutimg"><img src="assets/tut/${spec.type}_${pg + 1}.jpg" alt="" onerror="this.parentNode.style.display='none'"></div>
@@ -1137,7 +1137,12 @@ export function playAction(spec) {
       ${pg === 1 ? keysH : ''}${pg === 2 ? `<div class="boost">${boosts}</div>` : ''}
       <div class="tutft"><div class="hint">${coarse() ? '' : pg === 2 ? `게임 중 <kbd>G</kbd> 포기${TYPING.has(spec.type) ? '(길게)' : ''}` : '<kbd>←</kbd> 이전 · <kbd>Space</kbd> 다음'}</div>
         <div class="tutbtns">${pg ? '<button type="button" class="tutback" id="agBack">← 이전</button>' : ''}<button type="button" id="agGo">${pg < 2 ? '다음 →' : '시작하기!'}</button></div><div></div></div></div>`;
-      const bk = $c().querySelector('#agBack'); if (bk) bk.onclick = () => tutBack(); $c().querySelector('#agGo').onclick = go; };
+      const bk = $c().querySelector('#agBack'); if (bk) bk.onclick = () => tutBack(); $c().querySelector('#agGo').onclick = go;
+      // 그림이 아직 안 불러와졌으면 창 높이가 잠깐 줄어 뒤의 게임 창이 비쳐 보임 → 다 불러올 때까지 창 높이를 붙잡아 둠
+      const t = $c().querySelector('.tut'), im = t && t.querySelector('.tutimg img');
+      if (t && im && !(im.complete && im.naturalWidth)) { t.style.minHeight = (prevH || Math.round(Math.min(innerHeight * 0.9, 600))) + 'px';
+        const done = () => { t.style.minHeight = ''; }; im.addEventListener('load', done, { once: true }); im.addEventListener('error', done, { once: true }); setTimeout(done, 1500); } };
+    [1, 2, 3].forEach(n => { const p = new Image(); p.src = `assets/tut/${spec.type}_${n}.jpg`; });
     const tutBack = () => { if (stage === 'intro' && pg > 0) { pg--; sound.play('page'); render(); } }; playAction.back = tutBack;
     bg();
     const go = async () => { if (stage === 'intro' && pg < 2) { pg++; sound.play('page'); render(); return; } return start(); };

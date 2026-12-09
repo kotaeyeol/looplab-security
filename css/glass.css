@@ -294,3 +294,15 @@ html #ag .tbtns button{border-radius:13px;font:700 15px 'Noto Sans KR',sans-seri
   .dim::before,.dim::after,html #ag::before,html #ag::after,html #ag .agcard.full::before,html #ag .agcard.full::after,
   .card::before,.pick::before,html #ag .agcard>div::before,html #ag .agbox::before,#menu::before,#dlg::before,#dlg::after,#get .gIcon::before,#box .nx{animation:none}
 }
+
+/* 대화 선택지: ↑↓로 고른 항목 */
+#box .q{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+#box .q .chint{flex:none;display:inline-flex;align-items:center;gap:4px;font:500 12.5px var(--body);color:#8a7f9a;white-space:nowrap}
+#box .q .chint kbd{display:inline-grid;place-items:center;min-width:22px;height:21px;padding:0 6px;border-radius:6px;font:700 11px var(--body);color:#2c2733;
+  background:linear-gradient(180deg,#fff,#f4f0f8);border:1px solid rgba(44,39,51,.2);box-shadow:0 2px 0 rgba(44,39,51,.18)}
+#box .opts2 button.sel:not(:disabled){transform:translateX(4px);border-color:#7c5cff;
+  background:linear-gradient(180deg,#ffffff,rgba(241,236,255,.96));
+  box-shadow:0 0 0 2px #7c5cff,0 0 22px rgba(124,92,255,.35),0 10px 24px rgba(124,92,255,.2),inset 0 1px 0 #fff}
+#box .opts2 button.need.sel:not(:disabled){background:linear-gradient(180deg,#f2fffc,rgba(220,247,241,.96))}
+#box .opts2 button.sel:not(:disabled) kbd.num{background:linear-gradient(180deg,#9a82ff,#6a4ce8);box-shadow:0 2px 0 #3a2a8a,0 0 12px rgba(124,92,255,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+@media (max-width:760px){#box .q .chint{display:none}}
