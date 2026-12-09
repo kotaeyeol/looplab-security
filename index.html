@@ -329,8 +329,8 @@ h1 span{display:block;color:#ffcf7a}
   <div id="crHint"><span><kbd class="wide">Space</kbd>누르고 있으면 빨리 감기</span><span><kbd>X</kbd>닫기</span></div>
 </div>
 <script type="module">
-import { store, sound, bgm, face, mountSettings, touchMode } from './js/common.js';
-import { ENDINGS } from './js/story7.js';
+import { store, sound, bgm, face, mountSettings, touchMode } from './js/common.js?v=1209m';
+import { ENDINGS } from './js/story7.js?v=1209m';
 const $ = id => document.getElementById(id);
 
 /* ---------- menu ---------- */
@@ -451,8 +451,11 @@ addEventListener('keyup', e => { if (CR.on && e.code === 'Space') CR.fast = fals
 { const bgEl = $('bg');
   if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     addEventListener('pointermove', e => { const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5; bgEl.style.setProperty('--px', (-x * 10).toFixed(1) + 'px'); bgEl.style.setProperty('--py', (-y * 7).toFixed(1) + 'px'); }, { passive: true }); }
-/* 메인 화면 음악: 브라우저가 첫 클릭·키 입력 전에는 소리를 막아서, 그때 시작 */
-bgm.mode('menu');
-{ const wakeMenu = () => { sound.ctx(); if (!CR.on && bgm.cur !== 'menu') bgm.mode('menu'); removeEventListener('pointerdown', wakeMenu, true); removeEventListener('keydown', wakeMenu, true); };
-  addEventListener('pointerdown', wakeMenu, true); addEventListener('keydown', wakeMenu, true); }
+/* 메인 화면 음악: 브라우저는 사용자가 화면을 누르거나 키를 누르기 전에는 소리를 막아요.
+   그래서 첫 입력 때 소리 장치를 깨우고, 실제로 켜진 것을 확인한 뒤에 음악을 시작해요(아이패드 사파리는 터치를 뗄 때만 허용해서 여러 이벤트를 함께 들음). */
+{ const EV = ['pointerdown', 'pointerup', 'click', 'touchend', 'keydown'];
+  const off = () => EV.forEach(t => removeEventListener(t, wakeMenu, true));
+  const go = () => { if (!CR.on && bgm.cur !== 'menu') bgm.mode('menu'); off(); };
+  function wakeMenu() { const a = sound.ctx(); if (!a) return; if (a.state === 'running') return go(); try { a.resume().then(() => { if (a.state === 'running') go(); }).catch(() => { }); } catch (_) { } }
+  EV.forEach(t => addEventListener(t, wakeMenu, true)); }
 </script>
