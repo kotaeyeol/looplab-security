@@ -286,11 +286,11 @@ export const sound = {
       case 'land': this.tone(196, 0.09, 'sine', 0.16); this.tone(294, 0.07, 'triangle', 0.08, 0.02); break;
       case 'get': [587, 740, 880, 1175].forEach((f, i) => this.tone(f, 0.15, 'triangle', 0.2, i * 0.11)); this.tone(1175, 0.75, 'sine', 0.15, 0.44); this.tone(1480, 0.75, 'sine', 0.11, 0.44); this.tone(1760, 0.8, 'sine', 0.08, 0.5); break;
       case 'scoreHi': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.2, i * 0.09)); this.tone(1047, 0.5, 'sine', 0.16, 0.36); this.tone(1319, 0.5, 'sine', 0.12, 0.36); this.tone(1568, 0.6, 'sine', 0.1, 0.42); break;
-      // 보안 카메라 전환: 지직 잡음 + 딸깍
-      case 'cctv': { const a = this.ctx(); if (!a) break; const len = Math.floor(a.sampleRate * 0.42), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (i < len * 0.75 ? 1 : (len - i) / (len * 0.25)) * (Math.random() < 0.06 ? 0.2 : 1);
-        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.6; g.gain.value = 0.16;
-        s.connect(f); f.connect(g); g.connect(master); s.start(); this.tone(1800, 0.03, 'square', 0.06); this.tone(2600, 0.05, 'sine', 0.06, 0.5); break; }
+      // 보안 카메라 전환: 부드러운 '슉' + 딸깍 + 작은 삑
+      case 'cctv': { const a = this.ctx(); if (!a) break; const len = Math.floor(a.sampleRate * 0.3), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < len; i++) { const x = i / len; d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * x) ** 2; }
+        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(600, a.currentTime); f.frequency.exponentialRampToValueAtTime(3200, a.currentTime + 0.3); g.gain.value = 0.07;
+        s.connect(f); f.connect(g); g.connect(master); s.start(); this.tone(1700, 0.025, 'triangle', 0.06); this.tone(1320, 0.12, 'sine', 0.05, 0.34); break; }
       // 90점 이상: 빰빠라밤 팡파르 + 반짝이 + 박수
       case 'scoreTop': {
         const F = [[392, 0, 0.12], [392, 0.13, 0.12], [392, 0.26, 0.12], [523, 0.4, 0.5], [466, 0.92, 0.18], [523, 1.1, 0.18], [659, 1.28, 0.9]];

@@ -206,32 +206,34 @@ button.go{background:var(--warn);color:#fff}
 #pop .use{font-size:11.5px;background:#f3eef5;border-radius:8px;padding:6px 8px;margin-top:6px;color:#4b4452}
 #pop .btns{display:grid;gap:6px;margin-top:8px}
 #pop .btns button{font-size:14px;padding:7px 10px}
-/* 캐릭터 바꾸기: 보안 카메라 전환 */
-#cctv{position:fixed;inset:0;z-index:18;pointer-events:none;opacity:0;transition:opacity .45s;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:#eafff8}
+/* 캐릭터 바꾸기: 부드러운 보안 카메라 전환 (흐려졌다 선명해짐 + 빛줄 한 번) */
+#cctv{position:fixed;inset:0;z-index:18;pointer-events:none;opacity:0;transition:opacity .5s;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;color:#eafff8}
 #cctv.on{opacity:1}
-#cctv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,14,20,.62) 100%),rgba(60,255,210,.05)}
-#cctvNoise{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity .22s}
-#cctv.noise #cctvNoise{opacity:1}
-.cc-lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 4px)}
-.cc-roll{position:absolute;left:0;right:0;height:18vh;top:-20vh;background:linear-gradient(180deg,transparent,rgba(180,255,235,.07),transparent);animation:ccRoll 2.2s linear infinite}
-@keyframes ccRoll{to{transform:translateY(140vh)}}
-.cc-frame i{position:absolute;width:44px;height:44px;border:3px solid rgba(234,255,248,.85);filter:drop-shadow(0 0 6px rgba(60,255,210,.5))}
+#cctv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,14,20,.42) 100%)}
+.cc-dim{position:absolute;inset:0;background:rgba(8,12,22,.4);backdrop-filter:blur(7px) saturate(.8);-webkit-backdrop-filter:blur(7px) saturate(.8);opacity:0;transition:opacity .38s ease-out}
+#cctv.dip .cc-dim{opacity:1;transition:opacity .15s ease-in}
+.cc-lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 2px,transparent 2px 4px)}
+.cc-sweep{position:absolute;left:0;right:0;top:0;height:2px;opacity:0;background:linear-gradient(90deg,transparent,#5fffe0 18%,#d4fff6 50%,#5fffe0 82%,transparent);box-shadow:0 0 16px 4px rgba(60,255,210,.45)}
+#cctv.sweep .cc-sweep{animation:ccSweep .75s cubic-bezier(.45,0,.25,1) forwards}
+@keyframes ccSweep{0%{opacity:0;transform:translateY(0)}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translateY(100vh)}}
+.cc-frame i{position:absolute;width:44px;height:44px;border:3px solid rgba(234,255,248,.8);filter:drop-shadow(0 0 6px rgba(60,255,210,.45))}
 .cc-frame i:nth-child(1){left:22px;top:22px;border-right:0;border-bottom:0}.cc-frame i:nth-child(2){right:22px;top:22px;border-left:0;border-bottom:0}
 .cc-frame i:nth-child(3){left:22px;bottom:22px;border-right:0;border-top:0}.cc-frame i:nth-child(4){right:22px;bottom:22px;border-left:0;border-top:0}
-.cc-top{position:absolute;left:50%;top:30px;transform:translateX(-50%);display:flex;white-space:nowrap;align-items:center;gap:14px;font-size:clamp(15px,1.6vw,21px);font-weight:700;letter-spacing:.06em;text-shadow:0 0 8px rgba(60,255,210,.6),0 2px 0 rgba(0,0,0,.6)}
-.cc-top .rec{display:inline-flex;align-items:center;gap:7px;color:#ff5b4f}
-.cc-top .rec b{width:12px;height:12px;border-radius:50%;background:#ff3b30;box-shadow:0 0 10px #ff3b30;animation:ccBlink 1s steps(2,start) infinite}
-@keyframes ccBlink{to{visibility:hidden}}
-.cc-time{position:absolute;left:50%;top:62px;transform:translateX(-50%);white-space:nowrap;opacity:.85;font-size:clamp(13px,1.3vw,17px);font-weight:700;letter-spacing:.08em;text-shadow:0 0 8px rgba(60,255,210,.6),0 2px 0 rgba(0,0,0,.6)}
-.cc-who{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:14px;background:rgba(6,20,24,.55);border:1px solid rgba(120,255,225,.35);box-shadow:0 0 18px rgba(60,255,210,.18)}
-.cc-who img{width:46px;height:46px;border-radius:10px;object-fit:cover;filter:saturate(.6) contrast(1.1);border:1px solid rgba(234,255,248,.6)}
+.cc-top{position:absolute;left:50%;top:30px;transform:translateX(-50%);display:flex;white-space:nowrap;align-items:center;gap:14px;font-size:clamp(15px,1.6vw,21px);font-weight:700;letter-spacing:.06em;text-shadow:0 0 8px rgba(60,255,210,.55),0 2px 0 rgba(0,0,0,.6)}
+.cc-top .rec{display:inline-flex;align-items:center;gap:7px;color:#ff6b60}
+.cc-top .rec b{width:11px;height:11px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30;animation:ccBlink 1.4s ease-in-out infinite}
+@keyframes ccBlink{50%{opacity:.25}}
+.cc-time{position:absolute;left:50%;top:62px;transform:translateX(-50%);white-space:nowrap;opacity:.85;font-size:clamp(13px,1.3vw,17px);font-weight:700;letter-spacing:.08em;text-shadow:0 0 8px rgba(60,255,210,.55),0 2px 0 rgba(0,0,0,.6)}
+.cc-who{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:14px;background:rgba(6,20,24,.6);border:1px solid rgba(120,255,225,.35);box-shadow:0 0 18px rgba(60,255,210,.16)}
+.cc-who img{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid rgba(234,255,248,.6)}
 .cc-who b{display:block;font:400 19px var(--display);letter-spacing:.02em}
 .cc-who small{display:block;font-size:12.5px;font-weight:700;margin-top:3px;letter-spacing:.03em}
 .cc-who small.ok{color:#7dffd9}.cc-who small.no{color:#ffc27a}
-#cctv.noise .cc-top,#cctv.noise .cc-who{animation:ccJit .12s steps(2) infinite}
-@keyframes ccJit{0%{translate:0 0}50%{translate:-4px 1px}100%{translate:3px -1px}}
+.cc-top,.cc-time,.cc-who{opacity:0;translate:0 -6px;transition:opacity .35s .2s,translate .35s .2s}
+.cc-who{translate:0 8px}
+#cctv.on .cc-top,#cctv.on .cc-time,#cctv.on .cc-who{opacity:1;translate:0 0}
 @media (max-width:760px){.cc-time{display:none}.cc-who{bottom:110px}}
-@media (prefers-reduced-motion:reduce){.cc-roll,#cctv.noise .cc-top,#cctv.noise .cc-who{animation:none}}
+@media (prefers-reduced-motion:reduce){#cctv.sweep .cc-sweep{animation:none}.cc-top .rec b{animation:none}}
 #fade{position:fixed;inset:0;z-index:19;background:#0e0c18;opacity:0;pointer-events:none;transition:opacity .35s;display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:28px}
 #fade.on{opacity:1;pointer-events:auto}
 #summary .pick{max-width:520px}
@@ -427,7 +429,7 @@ p,li,#dlgBody,#otx,.tuttx,.learn,#startText,#endText,#sumText,#resText,#dayText,
 <div class="dim" id="ending" hidden><div class="pick endpick"><div class="endgrid"><div class="endl"><img id="endImg" alt=""><span class="tag" style="display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#7a5af5;border-radius:999px;padding:2px 10px">엔딩</span><h2 id="endTitle"></h2><p id="endText"></p><div class="deltas" id="endStats"></div></div><div class="endr"><div id="endTraits" class="traits"></div><div class="learned" id="endLog"></div></div></div><div class="res-btns endbtns"><button id="endMain" class="go" type="button">엔딩 크레딧 보기</button><button id="endAgain" type="button">바로 다시 시작하기</button></div></div></div>
 <div class="dim" id="confirmR" hidden style="z-index:45"><div class="pick" style="max-width:400px"><h2>다시 시작하시겠습니까?</h2><p>맨 처음 60초 준비부터 다시 시작해요. 지금까지의 기록은 지워져요.<br><b>R</b> 한 번 더 → 다시 시작 · <b>스페이스</b> → 계속하기</p><div class="res-btns"><button class="go" id="rYes" type="button">처음부터 다시 시작</button><button id="rNo" type="button">계속하기</button></div></div></div>
 <div id="fade"></div>
-<div id="cctv" aria-hidden="true"><canvas id="cctvNoise" width="192" height="108"></canvas><div class="cc-lines"></div><div class="cc-roll"></div>
+<div id="cctv" aria-hidden="true"><div class="cc-dim"></div><div class="cc-lines"></div><div class="cc-sweep"></div>
   <div class="cc-frame"><i></i><i></i><i></i><i></i></div>
   <div class="cc-top"><span class="rec"><b></b>REC</span><span class="cam" id="ccCam"></span></div><div class="cc-time" id="ccTime"></div>
   <div class="cc-who" id="ccWho"></div></div>
@@ -1748,21 +1750,17 @@ function setControl(key,silent){
   else if(ch.map!==curMap)setMap(ch.map);
   renderBag();renderSwap();hideCard();nearKey=null;refreshMarkers();
 }
-/* 보안 카메라 전환: 지직 → (뒤에서 장소 바꾸기) → CCTV 화면 정보 잠깐 보여 주기 */
-const ccEl=$('cctv'),ccCv=$('cctvNoise'),ccG=ccCv.getContext('2d'),CAMNO={office:'CAM 01',bunker:'CAM 02'};let ccRaf=0,ccT=0,ccOff=0;
-function ccNoise(){const w=ccCv.width,h=ccCv.height,img=ccG.createImageData(w,h),d=img.data;
-  for(let i=0;i<d.length;i+=4){const v=Math.random()*235|0;d[i]=v*.85;d[i+1]=v;d[i+2]=v*.95;d[i+3]=255;}ccG.putImageData(img,0,0);
-  for(let k=0;k<4;k++){const y=Math.random()*h|0;ccG.fillStyle=Math.random()<.5?'rgba(60,255,210,.45)':'rgba(255,255,255,.5)';ccG.fillRect(0,y,w,1+(Math.random()*5|0));}
-  ccRaf=requestAnimationFrame(ccNoise);}
+/* 보안 카메라 전환: 살짝 흐려졌다 선명해지며 빛줄 한 번 → CCTV 정보 2초 */
+const ccEl=$('cctv'),CAMNO={office:'CAM 01',bunker:'CAM 02'};let ccT=0;
 async function cctvSwitch(key,ch,fn){
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,P=PEOPLE[key],admin=P.role==='ADMIN';
-  clearTimeout(ccT);clearTimeout(ccOff);$('ccCam').textContent=(CAMNO[ch.map]||'CAM 03')+' · '+MAPNAME[ch.map];
+  clearTimeout(ccT);$('ccCam').textContent=(CAMNO[ch.map]||'CAM 03')+' · '+MAPNAME[ch.map];
   $('ccTime').textContent=(PHASE==='prep'?'D-DAY':'DAY '+((S&&S.day)||1))+' · '+new Date().toTimeString().slice(0,8);
   $('ccWho').innerHTML=`<img src="${face(key,'neutral')}" alt=""><span><b>${esc(P.name)}</b><small class="${admin?'ok':'no'}">${admin?'관리자 권한 · 서버실 출입 가능':'일반 출입증 · 서버실 출입 불가'}</small></span>`;
-  sound.play('cctv');ccEl.classList.add('on','noise');if(!RM&&!ccRaf)ccNoise();
-  await wait(RM?120:320);await fn();await wait(RM?60:200);
-  ccEl.classList.remove('noise');ccOff=setTimeout(()=>{cancelAnimationFrame(ccRaf);ccRaf=0;},260);
-  ccT=setTimeout(()=>ccEl.classList.remove('on'),2100);
+  sound.play('cctv');ccEl.classList.remove('sweep');void ccEl.offsetWidth;ccEl.classList.add('on','dip');if(!RM)ccEl.classList.add('sweep');
+  await wait(RM?80:300);await fn();await wait(RM?30:70);
+  ccEl.classList.remove('dip');
+  ccT=setTimeout(()=>ccEl.classList.remove('on','sweep'),2100);
 }
 function renderSwap(){for(const k of ['juho','harin']){const el=$('swMap-'+k);if(!el||!chars[k])continue;el.textContent=PHASE==='prep'?PEOPLE[k].lv:MAPNAME[chars[k].map];el.style.background=PHASE==='prep'?PEOPLE[k].lvColor:MAPCOL[chars[k].map];}}
 document.querySelectorAll('.sw').forEach(b=>b.addEventListener('click',()=>{if(UI.blocking)return;if(player&&b.dataset.who!==player.key)setControl(b.dataset.who);}));
