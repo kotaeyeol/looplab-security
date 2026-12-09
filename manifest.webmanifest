@@ -1,0 +1,24 @@
+{
+ "name": "루프랩 보안팀, 7일의 방어",
+ "short_name": "루프랩 보안팀",
+ "description": "보안·AI 윤리 교육용 3D 웹 게임",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#14121f",
+ "theme_color": "#14121f",
+ "icons": [
+  {
+   "src": "assets/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
