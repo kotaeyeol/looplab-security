@@ -198,9 +198,22 @@ button:not(.go) kbd.k{background:rgba(44,39,51,.06);border-color:rgba(44,39,51,.
 .fs{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(244,239,250,.88));border:1px solid rgba(255,255,255,.75);border-radius:16px;
   box-shadow:0 10px 24px rgba(8,6,20,.3),0 0 0 1px rgba(44,39,51,.1),inset 0 1px 0 #fff}
 .fs:hover{box-shadow:0 12px 28px rgba(8,6,20,.34),0 0 0 1px rgba(124,92,255,.3),0 0 18px rgba(124,92,255,.25),inset 0 1px 0 #fff}
-#timer{border:1px solid rgba(255,255,255,.18);border-radius:16px;background:linear-gradient(180deg,#2a3150,#1a1f33);box-shadow:0 10px 26px rgba(8,6,20,.4),0 0 22px rgba(80,120,255,.22),inset 0 1px 0 rgba(255,255,255,.15)}
-#timer.low{background:linear-gradient(180deg,#f26a5a,#c9372b);box-shadow:0 10px 26px rgba(8,6,20,.4),0 0 28px rgba(242,80,60,.6)}
-#timer.hold{background:linear-gradient(180deg,#6b7090,#4c5170)}
+#timer{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 18px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(180deg,rgba(42,49,80,.94),rgba(24,28,48,.94));box-shadow:0 10px 26px rgba(8,6,20,.4),0 0 22px rgba(60,255,210,.16),inset 0 1px 0 rgba(255,255,255,.14);--tc:#5fffe0}
+#timer .tRing{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--tc);
+  background:conic-gradient(var(--tc) calc(var(--p,1) * 360deg),rgba(255,255,255,.12) 0);transition:color .3s}
+#timer .tRing::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#1c2137}
+#timer .tRing svg{position:relative;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#timer .tRing .tPause{display:none;fill:currentColor;stroke:none}
+#timer .tTxt{display:flex;align-items:baseline;gap:3px}
+#timer #tNum{font:400 28px var(--display);font-variant-numeric:tabular-nums;min-width:2.6em;text-align:right;letter-spacing:.01em}
+#timer .tTxt small{font:700 12px var(--body);opacity:.65}
+#timer .tHold{display:none;font:700 11.5px var(--body);font-style:normal;color:#3a2a00;background:linear-gradient(135deg,#ffe07a,#ffb347);border-radius:999px;padding:3px 9px;margin-left:2px;box-shadow:0 0 12px rgba(255,190,80,.45)}
+#timer.low{--tc:#fff;background:linear-gradient(180deg,#f26a5a,#c9372b);box-shadow:0 10px 26px rgba(8,6,20,.4),0 0 28px rgba(242,80,60,.6),inset 0 1px 0 rgba(255,255,255,.3)}
+#timer.low .tRing::before{background:#b8352a}
+#timer.hold{--tc:#ffcf6a;background:linear-gradient(180deg,rgba(64,60,90,.95),rgba(40,38,62,.95));box-shadow:0 10px 26px rgba(8,6,20,.4),0 0 22px rgba(255,190,80,.25),inset 0 1px 0 rgba(255,255,255,.14)}
+#timer.hold .tClock{display:none}#timer.hold .tPause{display:block}
+#timer.hold #tNum{opacity:.7}#timer.hold .tHold{display:inline-block}
 #toast{background:rgba(24,28,48,.88);border:1px solid rgba(255,255,255,.14);border-radius:16px;box-shadow:0 14px 34px rgba(8,6,20,.45),0 0 24px rgba(124,92,255,.2)}
 #btnDescend.go{border-radius:15px}
 

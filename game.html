@@ -272,7 +272,7 @@ button.go{background:var(--warn);color:#fff}
 #get .row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
 #get .row small{font-size:12px;color:var(--muted);margin-left:auto}
 #timer.hold{background:#5b6078;animation:none}
-#timer.hold::before{content:"";display:inline-block;width:.34em;height:.6em;border-left:.12em solid currentColor;border-right:.12em solid currentColor;margin-right:.35em;vertical-align:.02em}
+
 @keyframes gspin{to{transform:rotate(360deg)}}
 @keyframes gpop{from{transform:scale(.3) rotate(-14deg)}to{transform:none}}
 @media (max-width:640px){#get{grid-template-columns:76px 1fr;gap:10px;padding:12px}#get .gIcon{width:76px;height:76px}#get .gIcon img{width:64px;height:64px;border-radius:16px}#get h3{font-size:20px}#get p{font-size:13px}#get .row small{margin-left:0;width:100%}}
@@ -334,7 +334,7 @@ p,li,#dlgBody,#otx,.tuttx,.learn,#startText,#endText,#sumText,#resText,#dayText,
 </div>
 <div class="hud" id="tr">
   <div id="stats" hidden></div>
-  <div id="timer" hidden aria-live="off">60.0</div>
+  <div id="timer" hidden aria-live="off" role="timer"><span class="tRing"><svg class="tClock" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.6M10 3h4"/></svg><svg class="tPause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3.6" height="12" rx="1.4"/><rect x="13.4" y="6" width="3.6" height="12" rx="1.4"/></svg></span><span class="tTxt"><b id="tNum">60.0</b><small>초</small></span><em class="tHold">일시정지</em></div>
   <button id="btnDescend" class="go" type="button" hidden>지하로 내려가기</button>
   <button id="btnPause" class="fs" type="button" aria-label="일시정지" title="일시정지 (P)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
 </div>
@@ -1554,12 +1554,17 @@ $('btnFull').addEventListener('click',async()=>{const el=document.documentElemen
   catch(e){toast(face(player?player.key:'juho','surprised'),'전체 화면을 열 수 없어요','이 화면에서는 브라우저가 전체 화면을 막고 있어요. Netlify 주소로 열면 돼요.');}
   setTimeout(syncFs,200);});
 document.addEventListener('fullscreenchange',syncFs);
-/* 메인에서 새로 시작·이어하기로 들어오면 첫 키·터치에 전체 화면 */
-try{if(sessionStorage.getItem('looplab_fs')==='1'){sessionStorage.removeItem('looplab_fs');
-  const fsGo=e=>{if(e.key==='Escape')return;removeEventListener('pointerdown',fsGo,true);removeEventListener('keydown',fsGo,true);
-    if(document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement;
-    try{const r=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{});}catch(_){}setTimeout(syncFs,300);};
-  addEventListener('pointerdown',fsGo,true);addEventListener('keydown',fsGo,true);}}catch(_){}
+/* 메인에서 새로 시작·이어하기로 들어오면 첫 키·터치에 전체 화면.
+   페이지가 바뀌면 브라우저가 전체 화면을 풀어서 게임 쪽에서 다시 켬. 태블릿은 손을 뗄 때(touchend·click)만 허용돼서 여러 이벤트를 함께 듣고, 실패하면 다음 입력에 다시 시도 */
+{let fsWant=false;try{fsWant=sessionStorage.getItem('looplab_fs')==='1';}catch(_){}
+ if(fsWant){const EV=['pointerdown','pointerup','touchend','click','keydown'];let busy=false,tries=0;
+  const done=()=>{EV.forEach(t=>removeEventListener(t,fsGo,true));try{sessionStorage.removeItem('looplab_fs');}catch(_){}};
+  function fsGo(e){if(e.type==='keydown'&&e.key==='Escape')return;if(document.fullscreenElement||document.webkitFullscreenElement)return done();if(busy)return;
+    const el=document.documentElement,req=el.requestFullscreen?()=>el.requestFullscreen():el.webkitRequestFullscreen?()=>el.webkitRequestFullscreen():null;if(!req)return done();
+    busy=true;let r;try{r=req();}catch(_){r=null;}
+    const after=ok=>{busy=false;setTimeout(syncFs,200);if(ok||document.fullscreenElement||document.webkitFullscreenElement||++tries>=4)done();};
+    if(r&&r.then)r.then(()=>after(true),()=>after(false));else setTimeout(()=>after(false),300);}
+  EV.forEach(t=>addEventListener(t,fsGo,true));}}
 
 /* ================= 맵 전환 ================= */
 const SKY={office:[0x1c1a2b,0.72,0.42],bunker:[0x101018,0.32,0.3]};
@@ -2332,7 +2337,7 @@ function startChallenge(){
   setControl('harin',true);setMap('office');
   DOOR.granted=false;DOOR.denied=false;DOOR.open=0;target=null;path=null;HAZ.forEach(h=>{h.armed=true;h.inside=false;});robot.x=robot.x0;robot.dir=1;
   Object.assign(CH,{phase:'count',t:3.5,left:60,hits:0,lost:0,cn:null});
-  $('result').hidden=true;$('start').hidden=true;timerEl.hidden=false;timerEl.textContent='60.0';timerEl.classList.remove('low');countEl.hidden=false;$('btnDescend').hidden=false;
+  $('result').hidden=true;$('start').hidden=true;timerEl.hidden=false;$('tNum').textContent='60.0';timerEl.style.setProperty('--p',1);timerEl.classList.remove('low');countEl.hidden=false;$('btnDescend').hidden=false;
   sound.play('alert');renderSwap();
 }
 function bagRow(k){const items=BAGS[k];
@@ -2352,7 +2357,7 @@ function endChallenge(early){
 function updateChallenge(dt){
   if(CH.phase==='count'){CH.t-=dt;const n=Math.ceil(CH.t-0.5);if(n!==CH.cn&&CH.t<3.45){CH.cn=n;sound.play(n>0?'tick':'go');}countEl.textContent=n>0?n:'시작!';if(CH.t<=0){CH.phase='run';countEl.hidden=true;}return;}
   if(CH.phase!=='run')return;
-  {const pn=Math.ceil(CH.left);CH.left=Math.max(0,CH.left-dt);const nn=Math.ceil(CH.left);if(nn<pn&&nn>=1&&nn<=3)sound.play('tick');}timerEl.textContent=CH.left.toFixed(1);timerEl.classList.toggle('low',CH.left<=10);
+  {const pn=Math.ceil(CH.left);CH.left=Math.max(0,CH.left-dt);const nn=Math.ceil(CH.left);if(nn<pn&&nn>=1&&nn<=3)sound.play('tick');}$('tNum').textContent=CH.left.toFixed(1);timerEl.style.setProperty('--p',(CH.left/60).toFixed(3));timerEl.classList.toggle('low',CH.left<=10);
   if(CH.left<=0)endChallenge(false);
 }
 $('btnDescend').addEventListener('click',()=>{if(CH.phase==='run')endChallenge(true);});
