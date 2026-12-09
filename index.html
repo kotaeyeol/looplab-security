@@ -13,9 +13,10 @@
 html,body{height:100%;overflow:hidden}
 body{background:var(--ground);color:var(--ink);font-family:var(--body);word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
 #bg{position:fixed;inset:0;overflow:hidden;background:#120f26}
-#bg picture{position:absolute;inset:0;display:block;animation:bgDrift 38s ease-in-out infinite alternate}
-#bg img{position:absolute;left:-26px;top:-20px;width:calc(100% + 52px);height:calc(100% + 40px);object-fit:cover;object-position:78% 16%;transform:translate3d(var(--px,0px),var(--py,0px),0);transition:transform .9s cubic-bezier(.2,.7,.2,1);animation:bgIn 1.4s ease-out both}
-@keyframes bgDrift{from{transform:scale(1)}to{transform:scale(1.05)}}
+#bg::before{content:"";position:absolute;inset:-40px;background:url(assets/menu/bg.jpg) 78% 30%/cover no-repeat;filter:blur(28px) brightness(.55) saturate(1.1)}
+#bg picture{position:absolute;inset:0;display:block;animation:bgDrift 40s ease-in-out infinite alternate}
+#bg img{position:absolute;left:-10px;top:-8px;width:calc(100% + 20px);height:calc(100% + 16px);object-fit:contain;object-position:100% 50%;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect;transform:translate3d(var(--px,0px),var(--py,0px),0);transition:transform .9s cubic-bezier(.2,.7,.2,1);animation:bgIn 1.4s ease-out both}
+@keyframes bgDrift{from{transform:scale(1)}to{transform:scale(1.025)}}
 @keyframes bgIn{from{opacity:0;filter:brightness(.4) blur(6px)}to{opacity:1;filter:none}}
 @media (prefers-reduced-motion:reduce){#bg picture,#bg img{animation:none;transition:none}}
 .shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(14,11,32,.78) 0%,rgba(14,11,32,.42) 32%,rgba(14,11,32,0) 52%),linear-gradient(0deg,rgba(14,11,32,.45),rgba(14,11,32,0) 22%)}
@@ -69,7 +70,7 @@ h1 span{display:block;color:#ffcf7a}
 .note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:8px}
 #loadHint{position:fixed;right:20px;bottom:16px;color:#a79fbd;font-size:12px;z-index:2}
 @media (max-width:760px){
-  #bg img{object-position:74% 12%}
+  #bg img{object-fit:cover;object-position:74% 12%;-webkit-mask:none;mask:none}
   .shade{background:linear-gradient(0deg,rgba(18,16,30,.95) 0%,rgba(18,16,30,.82) 52%,rgba(18,16,30,0) 72%)}
   #menu{top:auto;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:none;left:50%;width:min(380px,calc(100vw - 40px));margin-left:calc(min(380px,calc(100vw - 40px)) / -2)}
   h1{font-size:36px}
@@ -203,8 +204,8 @@ h1 span{display:block;color:#ffcf7a}
     <button class="go" id="bNew" type="button"><i><img src="assets/menu/ic_new.webp" alt=""></i><span>새로 시작<small>60초 준비부터</small></span></button>
     <button id="bCont" type="button" disabled><i><img src="assets/menu/ic_cont.webp" alt=""></i><span>이어하기<small id="contInfo">저장된 기록이 없어요</small></span></button>
     <button id="bEnd" type="button"><i><img src="assets/menu/ic_end.webp" alt=""></i><span>엔딩 도감<small id="endInfo">0 / 10</small></span></button>
-    <button id="bTeach" type="button"><i><img src="assets/menu/ic_teach.webp" alt=""></i><span>설정<small>소리 크기, 난이도, 글자 크기, 저장 기록</small></span></button>
-    <button id="bCredit" type="button" disabled><i id="crIc"><img src="assets/menu/ic_credit_lock.webp" alt=""></i><span>엔딩 크레딧<small id="crInfo">엔딩을 하나 보면 열려요</small></span></button>
+    <button id="bTeach" type="button"><i><img src="assets/menu/ic_teach.webp" alt=""></i><span>설정</span></button>
+    <button id="bCredit" type="button" disabled><i id="crIc"><img src="assets/menu/ic_credit_lock.webp" alt=""></i><span>엔딩 크레딧</span></button>
   </div>
   <p class="foot">기록은 이 기기의 브라우저에 자동 저장돼요. 다른 기기에서는 이어지지 않아요.</p>
 </main>
@@ -359,9 +360,11 @@ function openSetup(clear) { const st = store.settings(); SETUP.dev = touchMode()
 document.querySelectorAll('#sDev button').forEach(b => b.onclick = () => { SETUP.dev = b.dataset.dev; sound.play('click'); syncSetup(); });
 document.querySelectorAll('#sDiff button').forEach(b => b.onclick = () => { SETUP.diff = b.dataset.diff; sound.play('click'); syncSetup(); });
 $('sNo').onclick = () => { $('ovSetup').hidden = true; };
-$('sGo').onclick = () => { const st = store.settings(); st.device = SETUP.dev; st.diff = SETUP.diff; store.setSettings(st); if (SETUP.clear) store.clear(); sound.play('click'); location.href = 'game.html?new=1'; };
+$('sGo').onclick = () => { const st = store.settings(); st.device = SETUP.dev; st.diff = SETUP.diff; store.setSettings(st); if (SETUP.clear) store.clear(); sound.play('click'); wantFs(); location.href = 'game.html?new=1'; };
 $('nNo').onclick = () => { $('ovNew').hidden = true; };
-$('bCont').onclick = () => { sound.play('click'); location.href = 'game.html'; };
+$('bCont').onclick = () => { sound.play('click'); wantFs(); location.href = 'game.html'; };
+/* 게임 화면으로 넘어가면 첫 키·터치에 전체 화면으로 (페이지가 바뀌면 전체 화면이 풀려서 게임 쪽에서 켬) */
+function wantFs() { try { sessionStorage.setItem('looplab_fs', '1'); } catch (_) { } }
 $('bEnd').onclick = () => {
   sound.play('click');
   $('eGrid').innerHTML = ENDS.map(([id, t, who, ex, tone], i) => { const on = seen.includes(id), E = ENDINGS.find(e => e.id === id) || {}; return `<button type="button" class="ed${on ? '' : ' lock'}" data-id="${id}" style="--tone:${on ? tone : '#1e1c28'}" ${on ? '' : 'disabled'}><div class="pic"><img src="${on ? face(E.who || who, E.expr || ex) : 'assets/npc/gate_tail.jpg'}" alt=""><b class="no">${String(i + 1).padStart(2, '0')}</b></div><div class="nm">${on ? t : '???'}</div></button>`; }).join('');
@@ -408,7 +411,7 @@ function openCredit() {
   Object.assign(CR, { on: true, fast: false, last: performance.now(), acc: 0, done: false, vil: 0, fin: false });
   requestAnimationFrame(() => ov.classList.add('on')); cancelAnimationFrame(CR.raf); CR.raf = requestAnimationFrame(crTick);
 }
-function closeCredit() { if (!CR.on) return; CR.on = false; bgm.stop(); if (AFTER === 'new') { location.href = 'game.html?new=1'; return; } cancelAnimationFrame(CR.raf); const ov = $('ovCredit'); ov.classList.remove('on'); setTimeout(() => { if (!CR.on) ov.hidden = true; }, 450); $('bCredit').focus(); }
+function closeCredit() { if (!CR.on) return; CR.on = false; if (AFTER === 'new') { bgm.stop(); wantFs(); location.href = 'game.html?new=1'; return; } bgm.mode('menu'); cancelAnimationFrame(CR.raf); const ov = $('ovCredit'); ov.classList.remove('on'); setTimeout(() => { if (!CR.on) ov.hidden = true; }, 450); $('bCredit').focus(); }
 function crTick(now) {
   if (!CR.on) return; const dt = Math.min(0.05, (now - CR.last) / 1000); CR.last = now;
   const max = crView.scrollHeight - crView.clientHeight;
@@ -428,7 +431,7 @@ function crTick(now) {
 if (matchMedia('(hover: none)').matches) $('crEnd').textContent = '화면을 누르면 메뉴로 돌아가요';
 /* 엔딩을 하나라도 보면 열림. 게임 엔딩에서 넘어오면(?credits=1) 바로 상영 */
 const CREDIT_UNLOCK = seen.length > 0;
-if (CREDIT_UNLOCK) { $('bCredit').disabled = false; $('crIc').innerHTML = '<img src="assets/menu/ic_credit.webp" alt="">'; $('crInfo').textContent = '제작 의도 · 만든 과정 · 등장인물'; }
+if (CREDIT_UNLOCK) { $('bCredit').disabled = false; $('crIc').innerHTML = '<img src="assets/menu/ic_credit.webp" alt="">'; }
 const QS = new URLSearchParams(location.search), AFTER = QS.get('then');
 $('bCredit').onclick = openCredit;
 if (QS.get('credits') === '1') { history.replaceState(null, '', location.pathname); setTimeout(openCredit, 200);
@@ -446,6 +449,9 @@ addEventListener('keyup', e => { if (CR.on && e.code === 'Space') CR.fast = fals
 /* ---------- backdrop: 3D 일러스트, 마우스를 따라 살짝 움직임 ---------- */
 { const bgEl = $('bg');
   if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    addEventListener('pointermove', e => { const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5; bgEl.style.setProperty('--px', (-x * 22).toFixed(1) + 'px'); bgEl.style.setProperty('--py', (-y * 14).toFixed(1) + 'px'); }, { passive: true }); }
-addEventListener('pointerdown', () => sound.ctx(), { once: true });
+    addEventListener('pointermove', e => { const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5; bgEl.style.setProperty('--px', (-x * 10).toFixed(1) + 'px'); bgEl.style.setProperty('--py', (-y * 7).toFixed(1) + 'px'); }, { passive: true }); }
+/* 메인 화면 음악: 브라우저가 첫 클릭·키 입력 전에는 소리를 막아서, 그때 시작 */
+bgm.mode('menu');
+{ const wakeMenu = () => { sound.ctx(); if (!CR.on && bgm.cur !== 'menu') bgm.mode('menu'); removeEventListener('pointerdown', wakeMenu, true); removeEventListener('keydown', wakeMenu, true); };
+  addEventListener('pointerdown', wakeMenu, true); addEventListener('keydown', wakeMenu, true); }
 </script>

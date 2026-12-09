@@ -1517,6 +1517,12 @@ $('btnFull').addEventListener('click',async()=>{const el=document.documentElemen
   catch(e){toast(face(player?player.key:'juho','surprised'),'전체 화면을 열 수 없어요','이 화면에서는 브라우저가 전체 화면을 막고 있어요. Netlify 주소로 열면 돼요.');}
   setTimeout(syncFs,200);});
 document.addEventListener('fullscreenchange',syncFs);
+/* 메인에서 새로 시작·이어하기로 들어오면 첫 키·터치에 전체 화면 */
+try{if(sessionStorage.getItem('looplab_fs')==='1'){sessionStorage.removeItem('looplab_fs');
+  const fsGo=e=>{if(e.key==='Escape')return;removeEventListener('pointerdown',fsGo,true);removeEventListener('keydown',fsGo,true);
+    if(document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement;
+    try{const r=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{});}catch(_){}setTimeout(syncFs,300);};
+  addEventListener('pointerdown',fsGo,true);addEventListener('keydown',fsGo,true);}}catch(_){}
 
 /* ================= 맵 전환 ================= */
 const SKY={office:[0x1c1a2b,0.72,0.42],bunker:[0x101018,0.32,0.3]};

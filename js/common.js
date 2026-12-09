@@ -242,14 +242,14 @@ export function gearIcon(id, size = 96) {
 
 /* ---------------- tiny synth sound (no audio files) ---------------- */
 let actx = null, master = null, hum = null;
-/* 소리 크기: 설정의 전체 소리(0~1) → 실제 출력. 기본 80% = 예전보다 약 1.7배 크게 */
-const masterGain = () => 0.75 * Math.max(0, Math.min(1, store.settings().vol ?? 0.8));
-const musicGain = () => 0.5 * Math.max(0, Math.min(1, store.settings().volMusic ?? 0.8));
+/* 소리 크기: 설정의 전체 소리(0~1) → 실제 출력. 2026-12 한 번 더 키움(효과음 약 1.7배, 배경음 약 2.4배) — 압축기로 깨짐 방지 */
+const masterGain = () => 1.3 * Math.max(0, Math.min(1, store.settings().vol ?? 0.8));
+const musicGain = () => 0.7 * Math.max(0, Math.min(1, store.settings().volMusic ?? 0.8));
 export const sound = {
   on: store.settings().sound,
   ctx() {
     if (!this.on) return null;
-    try { if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = masterGain(); master.connect(actx.destination); } if (actx.state === 'suspended') actx.resume(); } catch (e) { return null; }
+    try { if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = masterGain(); const comp = actx.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2; master.connect(comp); comp.connect(actx.destination); } if (actx.state === 'suspended') actx.resume(); } catch (e) { return null; }
     return actx;
   },
   setVol(v) { const s = store.settings(); s.vol = v; store.setSettings(s); if (master && actx) master.gain.setTargetAtTime(masterGain(), actx.currentTime, 0.03); },
@@ -298,7 +298,8 @@ export const sound = {
    bunker : 지하 관제실 — 어둡고 낮은 신스 패드와 모니터 신호음 (80bpm, A단조)
    game   : 미니게임 — 빠르게 몰아치는 아르페지오 (128bpm)
    night  : 하루 끝 — 오르골 같은 조용한 소리 (68bpm)
-   ending : 엔딩 — 밝은 패드 (72bpm)                                   */
+   ending : 엔딩 — 밝은 패드 (72bpm)
+   menu   : 메인 화면 — 통통 튀는 신나는 8비트 팝 (124bpm, C장조 I–V–vi–IV) */
 const MT = {
   prep:   { bpm: 150, bars: [[50, 53, 57], [50, 53, 57], [46, 50, 53], [48, 52, 55]], pad: 0.05, cut: 900,  bass: 'pulse8', arp: 'alarm', hat: 'eighth', kick: 'four' },
   office: { bpm: 92,  bars: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], pad: 0.035, cut: 1600, bass: 'half', arp: 'keys', hat: 'off', kick: 'lofi' },
@@ -307,6 +308,7 @@ const MT = {
   night:  { bpm: 68,  bars: [[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 53]], pad: 0.04, cut: 900, bass: 'whole', arp: 'box', hat: 'none', kick: 'none' },
   // 제작 노트(엔딩 크레딧): F–G–Em–Am, 잔잔한 피아노 선율 + 뮤직박스
   credits: { bpm: 78, bars: [[41, 45, 48, 52], [43, 47, 50, 53], [40, 43, 47, 50], [45, 48, 52, 55]], pad: 0.04, cut: 1100, bass: 'half', arp: 'credit', hat: 'none', kick: 'none' },
+  menu:   { bpm: 124, bars: [[48, 52, 55], [43, 47, 50], [45, 48, 52], [41, 45, 48]], pad: 0.022, cut: 2400, bass: 'bounce', arp: 'menu', hat: 'eighth', kick: 'four', snare: true },
   ending: { bpm: 72,  bars: [[48, 52, 55, 60], [43, 47, 50, 55], [45, 48, 52, 57], [41, 45, 48, 53]], pad: 0.05, cut: 1400, bass: 'whole', arp: 'box', hat: 'none', kick: 'none' },
 };
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -320,6 +322,17 @@ const CREDIT_MEL = [
   { 0: [74, 4], 4: [76, 4], 8: [74, 4], 12: [71, 4] },
   { 0: [76, 6], 6: [74, 2], 8: [71, 8] },
   { 0: [72, 12], 12: [69, 4] },
+];
+/* 메인 화면 선율 8마디 */
+const MENU_MEL = [
+  { 0: [72, 2], 2: [76, 2], 4: [79, 2], 6: [76, 1], 7: [79, 1], 8: [84, 4], 12: [79, 2], 14: [76, 2] },
+  { 0: [74, 2], 2: [79, 2], 4: [83, 2], 6: [79, 2], 8: [86, 4], 12: [83, 2], 14: [79, 2] },
+  { 0: [76, 2], 2: [72, 2], 4: [76, 2], 6: [81, 2], 8: [79, 3], 11: [76, 1], 12: [72, 4] },
+  { 0: [77, 2], 2: [76, 2], 4: [74, 2], 6: [72, 2], 8: [74, 6], 14: [67, 2] },
+  { 0: [79, 2], 2: [79, 1], 3: [81, 1], 4: [79, 2], 6: [76, 2], 8: [72, 2], 10: [76, 2], 12: [79, 4] },
+  { 0: [83, 2], 2: [83, 1], 3: [84, 1], 4: [83, 2], 6: [79, 2], 8: [74, 2], 10: [79, 2], 12: [83, 4] },
+  { 0: [84, 3], 3: [83, 1], 4: [81, 2], 6: [79, 2], 8: [76, 2], 10: [79, 2], 12: [81, 4] },
+  { 0: [77, 2], 2: [79, 2], 4: [81, 2], 6: [83, 2], 8: [84, 8] },
 ];
 let bus = null, noiseBuf = null;
 export const bgm = {
@@ -380,6 +393,7 @@ export const bgm = {
     if (B === 'sixteen') this._osc('sawtooth', i % 4 === 3 ? bf * 2 : bf, t, sp * 0.8, 0.1, { cut: 520 + (i % 8) * 60, q: 5 });
     if (B === 'half' && (i === 0 || i === 8 || i === 14)) this._osc('triangle', i === 14 ? hz(ch[2] - 12) : bf, t, sp * (i === 14 ? 2 : 5), 0.2);
     if (B === 'sub' && (i === 0 || i === 10)) this._osc('sine', bf, t, sp * 6, 0.24, { at: 0.06 });
+    if (B === 'bounce' && i % 2 === 0) this._osc('square', i % 4 === 2 ? bf * 2 : bf, t, sp * 0.9, 0.075, { cut: 900, q: 2 });
     if (B === 'whole' && i === 0) this._osc('sine', bf, t, barLen, 0.16, { at: 0.2, rel: 0.6 });
     // melody / arpeggio
     const A = th.arp;
@@ -392,10 +406,14 @@ export const bgm = {
       if (L) { const f = hz(L[0]), d = sp * L[1]; this._osc('triangle', f, t, d, 0.1, { at: 0.006, rel: d * 0.7, tail: 0.5 }); this._osc('sine', f * 2, t, d * 0.6, 0.018, { at: 0.006, tail: 0.3 }); }
       if (i % 4 === 2) { const f2 = hz(ch[(i >> 2) % ch.length] + 12); this._osc('sine', f2, t, sp * 3, 0.042, { at: 0.01, tail: 0.5 }); }
       if (i === 0 && bar % 2) { const f3 = hz(ch[0] + 36); this._osc('sine', f3, t + sp * 8, 0.9, 0.025, { at: 0.004, tail: 1.2 }); } }
+    if (A === 'menu') { const L = MENU_MEL[bar % MENU_MEL.length][i];
+      if (L) { const f = hz(L[0]), d = sp * L[1] * 0.92; this._osc('square', f, t, d, 0.04, { cut: 3400, at: 0.004, rel: d * 0.4 }); this._osc('triangle', f / 2, t, d, 0.05, { at: 0.004, rel: d * 0.4 }); }
+      if (i % 4 === 2) for (const m of ch) this._osc('square', hz(m + 12), t, sp * 0.5, 0.014, { cut: 2200, at: 0.003 }); }
     if (A === 'box' && i % 4 === 0) { const f = hz(ch[(i / 4 + bar) % ch.length] + 24); this._osc('sine', f, t, 0.8, 0.06, { at: 0.004, tail: 0.9 }); this._osc('sine', f * 3, t, 0.25, 0.01, { at: 0.004 }); }
     // drums
     const K = th.kick, H = th.hat;
     if (K === 'four' && i % 4 === 0) this._kick(t, 0.42);
+    if (th.snare && (i === 4 || i === 12)) { this._noise(t, 0.16, 0.11, 1500); this._osc('triangle', 190, t, 0.07, 0.07); }
     if (K === 'lofi' && (i === 0 || i === 10)) this._kick(t, 0.3);
     if (K === 'lofi' && (i === 4 || i === 12)) this._noise(t, 0.12, 0.05, 1800);
     if (K === 'heart' && (i === 0 || i === 3)) this._kick(t, i ? 0.16 : 0.24);
