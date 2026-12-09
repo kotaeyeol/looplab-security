@@ -71,7 +71,7 @@ const CSS = `
 #ag .learn{margin-top:12px;font-size:14px;line-height:1.6;background:#fff4cf;border:1.5px solid #e8cf7a;border-radius:12px;padding:10px 12px;text-align:left}
 #ag .score{font-family:Jua,sans-serif;font-size:42px;margin-top:2px}
 #ag .rico{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:2px auto 0;font:800 30px 'Noto Sans KR',sans-serif;color:#fff;border:2.5px solid #2c2733;box-shadow:0 3px 0 #2c2733}
-#ag .score.scoreHi{color:#17a99a;animation:agpop .45s}#ag .score.scoreMid{color:#2c2733;animation:agpop .35s}#ag .score.scoreLow{color:#d9473a}@keyframes agpop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+#ag .score.scoreHi{color:#17a99a;animation:agpop .45s}#ag .score.scoreTop{color:#e0a100;text-shadow:0 0 18px rgba(255,200,60,.65);animation:agpop .5s}#ag .score.scoreMid{color:#2c2733;animation:agpop .35s}#ag .score.scoreLow{color:#d9473a}@keyframes agpop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 #ag .hint{font-size:12px;color:#7b7285;margin-top:8px}
 #ag .tbtns{position:absolute;left:0;right:0;bottom:6px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px;z-index:3}
 #ag .tbtns button{margin:0;font:700 15px 'Noto Sans KR',sans-serif;padding:9px 12px;background:#fffdf9;color:#2c2733;border:2px solid #2c2733;border-radius:10px;box-shadow:0 3px 0 #2c2733;min-width:90px}
@@ -1109,8 +1109,8 @@ function finish(ok, score, skipped) {
       ${spec.learn ? `<div class="learn">${esc(spec.learn)}</div>` : ''}<div class="tutbtns" style="margin-top:14px"><button type="button" class="tutback" id="agRetry">${coarse() ? '다시하기' : '다시하기 (R)'}</button><button type="button" id="agDone">${coarse() ? '계속' : '계속 (Space)'}</button></div><div class="hint"><kbd>R</kbd> 처음 설명부터 다시 · <kbd>Space</kbd> 결과 확정하고 계속</div></div>`;
     $c().querySelector('#agRetry').onclick = () => { sound.play('click'); playAction.reintro?.(); };
     $c().querySelector('#agDone').onclick = () => { close(); resolveFn({ ok: !!ok && !skipped, score: skipped ? 0 : sc, skipped }); };
-    // 점수 올라가는 연출 + 점수대별 효과음 (80점 이상 팡파르 · 성공 밝은 소리 · 실패/낮은 점수 내려가는 소리)
-    const kind = skipped || !ok || sc < 0.5 ? 'scoreLow' : sc >= 0.8 ? 'scoreHi' : 'scoreMid', el = $c().querySelector('.score');
+    // 점수 올라가는 연출 + 점수대별 효과음 (90점 이상 축하 팡파르+박수 · 80점 이상 팡파르 · 성공 밝은 소리 · 실패/낮은 점수 내려가는 소리)
+    const kind = skipped || !ok || sc < 0.5 ? 'scoreLow' : sc >= 0.9 ? 'scoreTop' : sc >= 0.8 ? 'scoreHi' : 'scoreMid', el = $c().querySelector('.score');
     if (!el) { sound.play(kind); } else { const target = Math.round(sc * 100), steps = Math.max(1, Math.min(14, Math.round(target / 7))); let k = 0; el.textContent = '0점';
       const iv = setInterval(() => { k++; el.textContent = Math.round(target * k / steps) + '점'; sound.play('count'); if (k >= steps) { clearInterval(iv); sound.play(kind); el.classList.add(kind); } }, 55); } }, skipped ? 0 : 450);
 }

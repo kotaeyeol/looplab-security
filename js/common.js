@@ -260,6 +260,14 @@ export const sound = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.05);
   },
+  /* 박수 소리: 잘게 끊긴 잡음 여러 개 */
+  claps(dur = 1.6, n = 46, t0 = 0) {
+    const a = this.ctx(); if (!a) return; const len = Math.floor(a.sampleRate * 0.05), b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    for (let k = 0; k < n; k++) { const t = a.currentTime + t0 + Math.random() * dur * (0.4 + 0.6 * k / n), s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      s.buffer = b; s.playbackRate.value = 0.8 + Math.random() * 0.5; f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 1600; f.Q.value = 0.9;
+      g.gain.value = 0.22 * (1 - 0.55 * k / n) * (0.6 + Math.random() * 0.4); s.connect(f); f.connect(g); g.connect(master); s.start(t); }
+  },
   play(name) {
     switch (name) {
       case 'click': this.tone(660, 0.06, 'triangle', 0.12); break;
@@ -278,6 +286,13 @@ export const sound = {
       case 'land': this.tone(196, 0.09, 'sine', 0.16); this.tone(294, 0.07, 'triangle', 0.08, 0.02); break;
       case 'get': [587, 740, 880, 1175].forEach((f, i) => this.tone(f, 0.15, 'triangle', 0.2, i * 0.11)); this.tone(1175, 0.75, 'sine', 0.15, 0.44); this.tone(1480, 0.75, 'sine', 0.11, 0.44); this.tone(1760, 0.8, 'sine', 0.08, 0.5); break;
       case 'scoreHi': [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.2, i * 0.09)); this.tone(1047, 0.5, 'sine', 0.16, 0.36); this.tone(1319, 0.5, 'sine', 0.12, 0.36); this.tone(1568, 0.6, 'sine', 0.1, 0.42); break;
+      // 90점 이상: 빰빠라밤 팡파르 + 반짝이 + 박수
+      case 'scoreTop': {
+        const F = [[392, 0, 0.12], [392, 0.13, 0.12], [392, 0.26, 0.12], [523, 0.4, 0.5], [466, 0.92, 0.18], [523, 1.1, 0.18], [659, 1.28, 0.9]];
+        F.forEach(([f, t, d]) => { this.tone(f, d, 'square', 0.07, t); this.tone(f, d, 'triangle', 0.2, t); this.tone(f / 2, d, 'triangle', 0.1, t); });
+        [523, 659, 784].forEach(f => this.tone(f, 1.1, 'sine', 0.1, 1.28));
+        [1568, 1760, 2093, 2349, 2637, 3136].forEach((f, i) => this.tone(f, 0.18, 'sine', 0.07, 1.4 + i * 0.07));
+        this.claps(1.8, 52, 1.25); break; }
       case 'scoreMid': this.tone(523, 0.12, 'triangle', 0.18); this.tone(659, 0.12, 'triangle', 0.18, 0.1); this.tone(784, 0.3, 'triangle', 0.18, 0.2); break;
       case 'scoreLow': this.tone(392, 0.22, 'triangle', 0.16); this.tone(330, 0.22, 'triangle', 0.16, 0.2); this.tone(262, 0.5, 'triangle', 0.16, 0.4, 220); break;
     }
