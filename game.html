@@ -48,8 +48,11 @@ body{background:var(--ground);color:var(--ink);font-family:var(--body);-webkit-t
 .sw.on img{filter:none}
 .sw{position:relative}
 .sw .swk{position:absolute;top:-9px;right:-9px;z-index:1;padding:2px 7px;border-radius:7px;font:700 11px var(--body);letter-spacing:.02em;color:#fff;
-  background:linear-gradient(180deg,#4a4260,#2c2733);border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 0 #14111c,0 0 12px rgba(124,92,255,.55);animation:swkGlow 2.4s ease-in-out infinite}
-@keyframes swkGlow{0%,100%{box-shadow:0 2px 0 #14111c,0 0 6px rgba(124,92,255,.35)}50%{box-shadow:0 2px 0 #14111c,0 0 16px rgba(124,92,255,.8)}}
+  background:linear-gradient(180deg,#4a4260,#2c2733);border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 0 #14111c,0 0 8px rgba(124,92,255,.45)}
+/* 빛 번짐은 미리 그린 겹의 투명도만 바꿔서 화면을 다시 계산하지 않게 */
+.sw .swk::after{content:"";position:absolute;inset:-4px;border-radius:10px;box-shadow:0 0 14px 2px rgba(124,92,255,.75);opacity:.2;animation:swkGlow 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes swkGlow{50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sw .swk::after{animation:none}}
 .sw.on .swk,html.touch .sw .swk{display:none}
 .sw:active{transform:translateY(1px);box-shadow:none}
 .fs{width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:16px}
